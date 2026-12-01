@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TBBR VX — vocal firmware for the BlackBox</title>
+<meta name="description" content="Open vocal firmware for the M-VAVE BlackBox: autotune, two-voice harmonizer, doubler, de-esser, echoes and reverbs, editor and installer.">
+<link rel="icon" href="sim/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08090b; --panel: #121418; --panel2: #171a1f; --panel3: #1d2127; --line: #22262d; --line2: #2d323a;
+  --tx: #eceef1; --tx2: #9ba3ad; --tx3: #5f6772; --acc: #19d3ff; --acc2: #0aa6cc; --ok: #3ddc84; --warn: #ffb020;
+  --mono: 'JetBrains Mono', Consolas, monospace; color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { background: radial-gradient(900px 480px at 78% -5%, rgba(25, 211, 255, .10), transparent 60%), radial-gradient(700px 420px at 8% 30%, rgba(176, 108, 255, .055), transparent 65%), var(--bg); color: var(--tx); font: 15px/1.55 Inter, 'Segoe UI', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--acc); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { width: min(1080px, 100%); margin: 0 auto; padding: 0 16px; }
+.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+header { position: sticky; top: 0; z-index: 10; background: linear-gradient(#14171bee, #0e1013ee); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+.top { height: 56px; display: flex; align-items: center; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand svg { width: 28px; height: 28px; fill: none; stroke: var(--acc); stroke-width: 2; }
+.brand span { font-weight: 800; letter-spacing: .14em; font-size: 12px; color: var(--tx2); }
+.brand b { color: var(--tx); }
+nav { display: flex; gap: 18px; margin-left: auto; font-size: 13px; font-weight: 600; }
+nav a { color: var(--tx2); }
+nav a:hover { color: var(--tx); text-decoration: none; }
+.seg { display: inline-flex; padding: 2px; border-radius: 8px; background: #0a0b0e; border: 1px solid var(--line2); }
+.seg button { font: 700 11.5px Inter, sans-serif; height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--tx2); cursor: pointer; }
+.seg button.on { background: var(--panel3); color: var(--acc); box-shadow: 0 0 0 1px var(--line2); }
+@media (max-width: 720px) { nav { display: none; } .seg { margin-left: auto; } }
+
+.hero { padding: 64px 0 48px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: center; position: relative; }
+.hero > * { position: relative; z-index: 1; }
+.hero-glow { position: absolute; z-index: 0; border-radius: 50%; filter: blur(70px); pointer-events: none; opacity: .5; }
+.hero-glow.g1 { width: 320px; height: 260px; left: -80px; top: 40px; background: rgba(25, 211, 255, .16); animation: drift 14s ease-in-out infinite; }
+.hero-glow.g2 { width: 260px; height: 240px; right: 6%; bottom: 0; background: rgba(176, 108, 255, .11); animation: drift 18s ease-in-out infinite reverse; }
+.hero-signal { position: absolute; z-index: 0; left: -18px; top: 24%; width: 64%; height: 150px; opacity: .38; pointer-events: none; }
+.hero-signal path { fill: none; stroke: var(--acc); stroke-width: 1.4; }
+.hero-signal .dash { stroke-dasharray: 4 9; animation: dash 7s linear infinite; opacity: .65; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding-top: 36px; } .hero .pedal { width: min(380px, 100%); margin: 0 auto; } .hero-signal { width: 100%; left: 0; top: 18%; } }
+.kicker { font: 700 11px var(--mono); letter-spacing: .16em; color: var(--acc); text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+.kicker::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--acc), transparent); }
+h1 { font-size: clamp(34px, 5.2vw, 54px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin: 12px 0 16px; }
+h1 em { font-style: normal; color: transparent; background: linear-gradient(100deg, var(--acc) 10%, #9cefff 48%, var(--acc) 85%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; animation: shine 7s linear infinite; }
+.lead { color: var(--tx2); font-size: 17px; max-width: 560px; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 26px 0 12px; }
+.btn { height: 44px; padding: 0 18px; display: inline-flex; align-items: center; gap: 9px; border-radius: 11px; background: var(--panel3); border: 1px solid var(--line2); color: var(--tx); font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform .18s, background .18s, border-color .18s, box-shadow .18s; }
+.btn:hover { text-decoration: none; background: #252a31; border-color: #3a414b; transform: translateY(-1px); }
+.btn.primary { background: linear-gradient(180deg, #38dcff, var(--acc)); border-color: var(--acc); color: #001a22; box-shadow: 0 8px 28px rgba(25, 211, 255, .16); }
+.btn.primary:hover { filter: brightness(1.08); background: linear-gradient(180deg, #38dcff, var(--acc)); box-shadow: 0 10px 34px rgba(25, 211, 255, .28); }
+.download { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 24px 0 10px; max-width: 560px; }
+.dl-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 13px; border: 1px solid var(--line2); border-radius: 13px; background: linear-gradient(180deg, #1a1e24, #12151a); color: var(--tx); position: relative; overflow: hidden; transition: transform .18s, border-color .18s, box-shadow .18s, background .18s; }
+.dl-card:hover { text-decoration: none; transform: translateY(-2px); border-color: #414956; box-shadow: 0 12px 28px rgba(0, 0, 0, .28); }
+.dl-card.primary { border-color: rgba(25, 211, 255, .55); background: linear-gradient(135deg, rgba(25, 211, 255, .20), rgba(25, 211, 255, .055) 60%, #12151a); box-shadow: 0 10px 30px rgba(25, 211, 255, .10); }
+.dl-card.primary:hover { border-color: var(--acc); box-shadow: 0 14px 34px rgba(25, 211, 255, .22); }
+.dl-ico { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line2); background: #0b0d10; color: var(--acc); }
+.dl-card.primary .dl-ico { border-color: var(--acc); background: var(--acc); color: #001a22; }
+.dl-ico .ic { width: 20px; height: 20px; }
+.dl-txt { min-width: 0; flex: 1; }
+.dl-txt b { display: block; font-size: 13.5px; line-height: 1.2; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-txt small { display: block; margin-top: 3px; font: 600 10.5px var(--mono); letter-spacing: .02em; color: var(--tx3); }
+.dl-arrow { flex: none; color: var(--tx3); font: 700 15px var(--mono); transition: color .18s, transform .18s; }
+.dl-card:hover .dl-arrow { color: var(--tx); transform: translateY(2px); }
+.dl-card.primary .dl-arrow { color: var(--acc); }
+.dl-doc { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; padding: 2px 2px 0; color: var(--tx2); font-size: 12.5px; font-weight: 600; }
+.dl-doc:hover { color: var(--tx); text-decoration: none; }
+.dl-doc span { color: var(--acc); font: 700 13px var(--mono); }
+@media (max-width: 620px) { .download { grid-template-columns: 1fr; } }
+.meta { color: var(--tx3); font-size: 12.5px; }
+.meta b { color: var(--tx2); }
+.pedal { position: relative; isolation: isolate; }
+.pedal::before { content: ""; position: absolute; inset: 8% 0 12%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(25, 211, 255, .18), transparent 72%); filter: blur(18px); }
+.pedal iframe { display: block; width: 100%; aspect-ratio: 117 / 116; border: 0; background: transparent; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .7)); }
+.sim-cap { max-width: 420px; margin-left: auto; margin-right: auto; }
+@keyframes drift { 50% { transform: translate3d(16px, -14px, 0) scale(1.08); } }
+@keyframes shine { to { background-position: -220% 0; } }
+@keyframes dash { to { stroke-dashoffset: -160; } }
+.sim-cap { margin-top: 10px; display: flex; gap: 8px; align-items: flex-start; justify-content: center; color: var(--tx3); font-size: 12px; text-align: center; }
+.live { width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); flex: none; animation: blink 1.6s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+
+section { padding: 52px 0; border-top: 1px solid var(--line); position: relative; }
+h2 { font-size: 24px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 8px; }
+h2::before { content: ""; display: block; width: 26px; height: 2px; border-radius: 2px; margin-bottom: 12px; background: linear-gradient(90deg, var(--acc), transparent); }
+.sub { color: var(--tx2); margin-bottom: 24px; max-width: 700px; }
+.grid { display: grid; gap: 16px; }
+.grid.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 980px) { .grid.g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) { .grid.g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid.g2, .grid.g3, .grid.g4 { grid-template-columns: 1fr; } }
+.card { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; min-width: 0; position: relative; overflow: hidden; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.card::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .08), transparent); pointer-events: none; }
+.card:hover { transform: translateY(-3px); border-color: #343b46; box-shadow: 0 16px 36px rgba(0, 0, 0, .32); }
+.card h3 { font-size: 15px; font-weight: 700; margin: 0 0 6px; }
+.card p { color: var(--tx2); font-size: 13.5px; flex: 1; }
+.card .ic { width: 22px; height: 22px; color: var(--acc); }
+.illus { position: relative; height: 116px; margin: -18px -18px 16px; border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; overflow: hidden; background: radial-gradient(120% 130% at 82% 0%, rgba(25, 211, 255, .16), transparent 55%), linear-gradient(180deg, #0b0e12, #11151a); }
+.illus > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.illus .glow { filter: drop-shadow(0 0 6px currentColor); }
+.illus .float { animation: floaty 5.5s ease-in-out infinite; }
+.illus .float2 { animation: floaty 6.5s ease-in-out infinite reverse; }
+.illus .blink { animation: blink 2.4s ease-in-out infinite; }
+.illus .dash { stroke-dasharray: 3 6; animation: dash 6s linear infinite; }
+.illus text { font: 700 9px var(--mono); fill: var(--tx3); letter-spacing: .08em; }
+.mock-label { position: absolute; top: 8px; left: 11px; right: 11px; display: flex; justify-content: space-between; font: 700 8px var(--mono); letter-spacing: .09em; color: var(--tx3); text-transform: uppercase; }
+.app-shot { position: absolute; left: 4%; top: 20px; width: 92%; height: auto; border-radius: 6px; }
+.app-shot.wide { left: 2%; top: 18px; width: 96%; }
+.mini-upd { position: absolute; left: 11px; right: 11px; top: 25px; bottom: 10px; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid rgba(25, 211, 255, .45); border-radius: 9px; background: linear-gradient(180deg, #17222a, #11151a); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
+.mini-upd .ic { width: 20px; height: 20px; color: var(--acc); flex: none; }
+.mini-upd .ut { flex: 1; min-width: 0; }
+.mini-upd .ut b { display: block; font-size: 8.5px; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-upd .ut small { display: block; margin-top: 2px; font: 600 7px var(--mono); color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-upd .ub { flex: none; padding: 5px 7px; border-radius: 5px; background: var(--acc); color: #001a22; font: 800 7px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.card-ico { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 13px; color: var(--acc); background: radial-gradient(circle at 30% 20%, rgba(25, 211, 255, .16), rgba(25, 211, 255, .04)); border: 1px solid rgba(25, 211, 255, .25); }
+.card-ico .ic { width: 22px; height: 22px; }
+.stat { display: flex; align-items: baseline; gap: 7px; margin-bottom: 12px; }
+.stat .big { font: 800 38px/1 var(--mono); letter-spacing: -.06em; color: var(--tx); }
+.stat .unit { font: 700 12px var(--mono); color: var(--acc); letter-spacing: .08em; }
+.stat .mini { margin-left: auto; align-self: center; font: 700 10px var(--mono); color: var(--tx3); letter-spacing: .1em; text-transform: uppercase; }
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 26px; margin: -2px 0 13px; opacity: .8; }
+.spark i { flex: 1; height: calc(var(--h) * 100%); border-radius: 2px 2px 0 0; background: linear-gradient(180deg, var(--acc), rgba(25, 211, 255, .12)); animation: eq 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.17s); }
+.steps { counter-reset: s; display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 620px) { .steps { grid-template-columns: 1fr; } }
+.steps .card { position: relative; padding-left: 62px; }
+.steps .card::before { counter-increment: s; content: counter(s); position: absolute; left: 18px; top: 18px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #001a22; font-weight: 800; font-size: 13px; box-shadow: 0 0 18px rgba(25, 211, 255, .28); }
+.steps .card h3 { margin-top: 2px; }
+.step-mark { position: absolute; right: 10px; top: 8px; width: 92px; height: 92px; color: var(--acc); opacity: .09; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes floaty { 50% { transform: translateY(-7px); } }
+@keyframes eq { 50% { transform: scaleY(.35); transform-origin: bottom; opacity: .55; } }
+.note { margin-top: 16px; display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: rgba(255, 176, 32, .07); border: 1px solid rgba(255, 176, 32, .35); color: #ffd08a; font-size: 13px; }
+.note .ic { color: var(--warn); }
+details.faq { margin: 8px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); transition: border-color .2s, background .2s; }
+details.faq:hover { border-color: #343b46; background: var(--panel2); }
+details.faq[open] { border-color: rgba(25, 211, 255, .35); }
+details.faq summary { cursor: pointer; font-weight: 700; color: var(--tx); }
+details.faq summary::marker { color: var(--acc); }
+details.faq p { margin-top: 8px; color: var(--tx2); font-size: 14px; }
+.changelog { list-style: none; margin: 10px 0 0; padding: 0; }
+.changelog li { padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--tx2); font-size: 14px; }
+.changelog b { display: inline-block; min-width: 64px; color: var(--acc); font: 700 12.5px var(--mono); }
+.exp { margin: 0 0 8px; display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 14px; background: rgba(255, 176, 32, .07); border: 1px solid rgba(255, 176, 32, .45); }
+.exp .ic { width: 24px; height: 24px; color: var(--warn); margin-top: 2px; }
+.exp b { display: block; color: #ffd08a; font-size: 15px; margin-bottom: 4px; }
+.exp p { color: var(--tx2); font-size: 13.5px; }
+code { font: 12.5px var(--mono); background: #0a0b0e; border: 1px solid var(--line2); border-radius: 6px; padding: 1px 6px; color: var(--tx); }
+.app-figure { margin: 0; border: 1px solid var(--line2); border-radius: 16px; overflow: hidden; background: #07080a; box-shadow: 0 20px 50px rgba(0, 0, 0, .28); }
+.app-figure img { display: block; width: 100%; height: auto; }
+.app-figure figcaption { padding: 12px 16px; border-top: 1px solid var(--line); color: var(--tx3); font-size: 12.5px; }
+.nam-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 44px; align-items: center; }
+.nam-copy .lead { font-size: 16px; }
+.nam-stats { display: flex; gap: 30px; margin: 24px 0 18px; flex-wrap: wrap; }
+.nam-stats .n b { display: block; font: 800 30px/1 var(--mono); letter-spacing: -.04em; color: var(--acc); }
+.nam-stats .n span { display: block; margin-top: 5px; font: 700 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); }
+.nam-visual { position: relative; border: 1px solid var(--line2); border-radius: 18px; overflow: hidden; background: radial-gradient(80% 100% at 70% 0%, rgba(25, 211, 255, .18), transparent 60%), linear-gradient(180deg, #0b0e12, #12161b); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+.nam-visual svg { display: block; width: 100%; height: auto; }
+.nam-visual .float { animation: floaty 6s ease-in-out infinite; }
+.nam-visual .blink { animation: blink 2.6s ease-in-out infinite; }
+.nam-visual .dash { stroke-dasharray: 3 7; animation: dash 7s linear infinite; }
+.nam-visual text { font: 700 8px var(--mono); fill: var(--tx3); letter-spacing: .08em; }
+.nam-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.nam-point { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(10, 12, 15, .55); }
+.nam-point b { display: block; font-size: 12.5px; color: var(--tx); }
+.nam-point span { display: block; margin-top: 3px; font-size: 11.5px; color: var(--tx3); }
+@media (max-width: 860px) { .nam-hero { grid-template-columns: 1fr; } .nam-points { grid-template-columns: 1fr; } }
+.fx-list { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, var(--panel2), var(--panel)); }
+.fx-row { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: center; padding: 13px 16px; border-top: 1px solid var(--line); transition: background .15s; }
+.fx-row:first-child { border-top: 0; }
+.fx-row:hover { background: rgba(255, 255, 255, .025); }
+.fx-row h3 { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tx); }
+.fx-row h3 i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 9px var(--c); flex: none; }
+.fx-row h3 span { margin-left: auto; font: 700 10.5px var(--mono); color: var(--tx3); }
+.fx-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 620px) { .fx-row { grid-template-columns: 1fr; gap: 8px; } .fx-row h3 span { margin-left: auto; } }
+.fx-chip { padding: 4px 8px; border: 1px solid var(--line2); border-radius: 999px; background: #0b0d10; color: var(--tx2); font-size: 11.5px; line-height: 1.2; transition: color .15s, border-color .15s; }
+.fx-chip:hover { color: var(--tx); border-color: var(--c); }
+.fx-note { margin-top: 16px; color: var(--tx3); font-size: 12.5px; }
+.compare { display: grid; grid-template-columns: 1fr 46px 1fr; gap: 16px; align-items: stretch; }
+.compare-col { border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: linear-gradient(180deg, var(--panel2), var(--panel)); }
+.compare-col.new { border-color: rgba(25, 211, 255, .35); background: linear-gradient(180deg, rgba(25, 211, 255, .07), var(--panel) 55%); }
+.compare-col h3 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); margin-bottom: 14px; }
+.compare-col.new h3 { color: var(--acc); }
+.compare-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.compare-col li { display: flex; gap: 9px; color: var(--tx2); font-size: 13px; }
+.compare-col li::before { content: "×"; color: var(--tx3); font-weight: 800; }
+.compare-col.new li::before { content: "✓"; color: var(--ok); }
+.compare-arrow { display: grid; place-items: center; color: var(--acc); font: 800 22px var(--mono); }
+@media (max-width: 720px) { .compare { grid-template-columns: 1fr; } .compare-arrow { transform: rotate(90deg); } }
+.final { padding: 52px 0; border-top: 1px solid var(--line); background: radial-gradient(700px 220px at 82% 50%, rgba(25, 211, 255, .10), transparent 70%); }
+.final .wrap { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+.final h2 { margin-bottom: 4px; }
+.final .sub { margin-bottom: 0; }
+.final .download { margin: 0; width: min(360px, 100%); grid-template-columns: 1fr; }
+.final .dl-txt b { font-size: 13px; }
+.final .dl-txt small { display: block; font-size: 10px; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--tx3); font-size: 12.5px; }
+footer p + p { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+/* TBBR VX */
+.brand span i { color: var(--acc); font-style: normal; margin-left: .45em; }
+.fx-chip.vx { border-color: rgba(25, 211, 255, .55); color: var(--tx); background: rgba(25, 211, 255, .08); }
+main > .note { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 19h2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></symbol>
+  <symbol id="i-amp" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol>
+</svg>
+
+<header><div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 32 32"><rect x="11" y="3" width="10" height="16" rx="5"/><path d="M13 10h6"/><path d="M7 14a9 9 0 0 0 18 0"/><path d="M16 23v5M11 28h10"/></svg><span>BIG<b>BLACK</b>RIG<i>VX</i></span></div>
+  <nav><a href="#features" data-t="Fonctions|Features"></a><a href="#voice" data-t="Voix|Voice"></a><a href="#presets" data-t="Sons|Sounds"></a><a href="#effects" data-t="Effets|Effects"></a><a href="#specs" data-t="Sous le capot|Under the hood"></a><a href="#install" data-t="Installer|Install"></a><a href="#faq" data-t="FAQ|FAQ"></a><a href="https://github.com/mystery2312/tbbr-vx">GitHub</a></nav>
+  <div class="seg" id="lang"><button data-l="fr">FR</button><button data-l="en">EN</button></div>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="hero-glow g1" aria-hidden="true"></div>
+    <div class="hero-glow g2" aria-hidden="true"></div>
+    <svg class="hero-signal" viewBox="0 0 620 150" aria-hidden="true">
+      <path class="dash" d="M0 96 H90 V70 H190 V96 H260 V52 H380 V82 H470 V60 H620"/>
+      <path d="M0 98 C40 92 60 66 92 70 S150 76 190 94 S240 90 262 56 S350 48 380 80 S440 86 470 62 S560 56 620 60" opacity=".35"/>
+    </svg>
+    <div>
+      <div class="kicker" data-t="Firmware vocal libre · M-VAVE BlackBox|Open vocal firmware · M-VAVE BlackBox"></div>
+      <h1 data-h="Ta BlackBox,<br><em>pour ta voix.</em>|Your BlackBox,<br><em>for your voice.</em>"></h1>
+      <p class="lead" data-t="TBBR VX transforme la M-VAVE BlackBox en processeur vocal : autotune, harmoniseur à deux voix, doubleur, de-esser, compresseur, échos et réverbes, 12 sons vocaux d'usine. Même éditeur que TBBR, sur PC Windows et Android, en USB ou en Bluetooth.|TBBR VX turns the M-VAVE BlackBox into a vocal processor: autotune, two-voice harmonizer, doubler, de-esser, compressor, echoes and reverbs, 12 factory vocal sounds. Same editor as TBBR, on Windows PC and Android, over USB or Bluetooth."></p>
+      <div class="download">
+        <a class="dl-card primary" href="https://github.com/mystery2312/tbbr-vx/releases/latest/download/BlackBox_TBBR_App.exe">
+          <span class="dl-ico"><svg class="ic"><use href="#i-down"/></svg></span>
+          <span class="dl-txt"><b data-t="Télécharger Windows|Download for Windows"></b><small data-t="Portable · un seul .exe|Portable · single .exe"></small></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-card" href="https://github.com/mystery2312/tbbr-vx/releases/latest/download/TBBR_Android.apk">
+          <span class="dl-ico"><svg class="ic"><use href="#i-phone"/></svg></span>
+          <span class="dl-txt"><b data-t="APK Android|Android APK"></b><small data-t="Android 7+ · USB OTG · Bluetooth|Android 7+ · USB OTG · Bluetooth"></small></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-doc" href="doc.html"><svg class="ic" style="width:15px;height:15px"><use href="#i-doc"/></svg><span data-t="Documentation et procédure d'installation|Documentation and install guide"></span><span>→</span></a>
+      </div>
+      <div class="meta"><span data-t="Version|Version"></span> <b id="ver">…</b> · <span data-t="gratuit et open source (GPL-3.0)|free and open source (GPL-3.0)"></span></div>
+    </div>
+    <div class="pedal">
+      <iframe src="sim/ecran.html?embed" title="Simulation du firmware TBBR VX" loading="eager"></iframe>
+      <p class="sim-cap"><span class="live"></span><span data-t="Simulation interactive du firmware : clique sur les touches, tourne PARA (glisser ou molette), appuie sur les footswitchs.|Interactive firmware simulation: click the keys, turn PARA (drag or wheel), press the footswitches."></span></p>
+    </div>
+  </div>
+
+  <div class="exp"><svg class="ic"><use href="#i-warn"/></svg><div><b data-t="Projet expérimental · version bêta|Experimental project · beta"></b><p data-t="TBBR VX est la variante vocale de TBBR, un projet indépendant et expérimental. L'installation est la même que TBBR : sauvegarde complète vérifiée avant toute écriture, bootloader jamais modifié, chaque secteur relu, retour possible au firmware M-VAVE. Tu l'installes et l'utilises à tes risques et périls : ni les auteurs ni M-VAVE ne peuvent être tenus responsables d'un dommage à ta pédale ou d'une perte de données.|TBBR VX is the vocal variant of TBBR, an independent, experimental project. Installation is the same as TBBR: full verified backup before any write, bootloader never modified, every sector read back, a way back to the M-VAVE firmware. You install and use it at your own risk: neither the authors nor M-VAVE can be held liable for any damage to your pedal or loss of data."></p></div></div>
+  <div class="note"><svg class="ic"><use href="#i-mic"/></svg><span data-t="L'entrée de la BlackBox est une entrée guitare. Branche ton micro à travers un préampli micro (ou une table de mixage) qui sort au niveau ligne.|The BlackBox input is a guitar input. Connect your microphone through a mic preamp (or a mixer) with a line-level output."></span></div>
+
+  <section id="features">
+    <h2 data-t="Ce que fait TBBR VX|What TBBR VX does"></h2>
+    <p class="sub" data-t="Tout tourne dans la pédale : pas besoin d'ordinateur pour chanter.|Everything runs inside the pedal: no computer needed to sing."></p>
+    <div class="grid g3">
+      <div class="card">
+        <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
+          <g stroke="#22262d" stroke-width="1"><path d="M18 34h324M18 54h324M18 74h324M18 94h324"/></g>
+          <path d="M20 80C44 76 52 62 72 58s30 8 50-2 26-26 50-22 26 22 48 20 30-4 52-6 30-12 60-10" fill="none" stroke="#9cefff" stroke-width="1" class="dash" opacity=".55"/>
+          <path d="M20 74H72V54H172V34H220V54H272V54H340" fill="none" stroke="#19d3ff" stroke-width="2" class="glow"/>
+          <g fill="#19d3ff"><circle cx="72" cy="54" r="2.4" class="blink"/><circle cx="172" cy="34" r="2.4" class="blink" style="animation-delay:.6s"/><circle cx="220" cy="54" r="2.4" class="blink" style="animation-delay:1.2s"/></g>
+          <text x="18" y="16">AUTOTUNE · C MAJOR</text><text x="296" y="16">SPEED 35</text>
+        </svg></div>
+        <h3 data-t="Autotune|Autotune"></h3><p data-t="Ramène chaque note chantée sur la gamme choisie (chromatique, majeure, mineure, pentatoniques, blues). Vitesse réglable, de la correction discrète à l'effet robot.|Pulls every sung note onto the chosen scale (chromatic, major, minor, pentatonics, blues). Adjustable speed, from subtle correction to the robot effect."></p>
+      </div>
+      <div class="card">
+        <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
+          <path d="M20 84C50 84 60 70 90 70s40 14 70 14 40-14 70-14 40 14 70 14 30-8 60-8" fill="none" stroke="#19d3ff" stroke-width="2" class="glow"/>
+          <path d="M20 62C50 62 60 48 90 48s40 14 70 14 40-14 70-14 40 14 70 14 30-8 60-8" fill="none" stroke="#3ddc84" stroke-width="1.6" class="float" opacity=".85"/>
+          <path d="M20 40C50 40 60 26 90 26s40 14 70 14 40-14 70-14 40 14 70 14 30-8 60-8" fill="none" stroke="#b06cff" stroke-width="1.6" class="float2" opacity=".85"/>
+          <text x="18" y="16">HARMONY · 3RD + 5TH</text><text x="300" y="16">2 VOICES</text>
+        </svg></div>
+        <h3 data-t="Harmoniseur 2 voix|2-voice harmonizer"></h3><p data-t="Suit la note chantée et ajoute une ou deux voix dans la gamme : tierce, quinte, octave, au-dessus ou en dessous. Le timbre reste naturel grâce à des fenêtres calées sur ta voix.|Follows the sung note and adds one or two voices in the scale: third, fifth, octave, above or below. The timbre stays natural thanks to windows locked to your voice."></p>
+      </div>
+      <div class="card">
+        <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
+          <path d="M20 70C40 70 46 46 66 46s26 40 46 40 26-48 48-48 30 44 54 44 26-26 48-26 30 18 54 18 22-10 28-10" fill="none" stroke="#19d3ff" stroke-width="2" class="glow"/>
+          <path d="M26 74C46 74 52 50 72 50s26 40 46 40 26-48 48-48 30 44 54 44 26-26 48-26 30 18 54 18 16-10 22-10" fill="none" stroke="#ff4d4d" stroke-width="1.4" opacity=".75" class="float"/>
+          <text x="18" y="16">DOUBLER</text><text x="270" y="16">+12 CT · 20 MS</text>
+        </svg></div>
+        <h3 data-t="Doubleur|Doubler"></h3><p data-t="Une deuxième prise désaccordée et décalée de quelques millisecondes, comme en studio. Idéal pour épaissir un refrain.|A second take, detuned and delayed by a few milliseconds, as in the studio. Ideal to thicken a chorus."></p>
+      </div>
+      <div class="card">
+        <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
+          <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">
+            <rect x="22" y="44" width="86" height="34" rx="8" fill="#151a20" stroke="#3a414b"/><text x="42" y="65" fill="#9ba3ad">LOW CUT</text>
+            <rect x="136" y="44" width="86" height="34" rx="8" fill="#151a20" stroke="#19d3ff" stroke-opacity=".7"/><text x="163" y="65" fill="#19d3ff">COMP</text>
+            <rect x="250" y="44" width="86" height="34" rx="8" fill="#151a20" stroke="#3a414b"/><text x="266" y="65" fill="#9ba3ad">DE-ESSER</text>
+          </g>
+          <path d="M108 61h28M222 61h28" stroke="#19d3ff" stroke-width="1.6" class="dash"/>
+          <text x="18" y="16">VOCAL CHAIN</text><text x="282" y="16">FACTORY</text>
+        </svg></div>
+        <h3 data-t="Chaîne vocale de studio|Studio vocal chain"></h3><p data-t="Coupe-bas, compresseur et de-esser en tête de chaque son d'usine : une voix posée, sans sifflantes ni bruit de manipulation.|Low cut, compressor and de-esser at the start of every factory sound: a steady voice, without sibilance or handling noise."></p>
+      </div>
+      <div class="card">
+        <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
+          <g fill="#19d3ff"><rect x="40" y="40" width="6" height="56" rx="2"/><rect x="96" y="56" width="6" height="40" rx="2" opacity=".7"/><rect x="152" y="68" width="6" height="28" rx="2" opacity=".5"/><rect x="208" y="76" width="6" height="20" rx="2" opacity=".35"/><rect x="264" y="82" width="6" height="14" rx="2" opacity=".22"/><rect x="320" y="86" width="6" height="10" rx="2" opacity=".14"/></g>
+          <path d="M40 96C120 40 220 70 340 92" fill="none" stroke="#b06cff" stroke-width="1.4" class="dash" opacity=".7"/>
+          <text x="18" y="16">ECHO · REVERB</text><text x="276" y="16">TAP TEMPO</text>
+        </svg></div>
+        <h3 data-t="Échos et réverbes|Echoes and reverbs"></h3><p data-t="Slapback à bande, délai numérique, analogique ou ping-pong, salle, hall, plaque, ressort et shimmer. Le délai se cale au tap tempo.|Tape slapback, digital, analog or ping-pong delay, room, hall, plate, spring and shimmer. Delays follow tap tempo."></p>
+      </div>
+      <div class="card">
+        <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
+          <g class="float2"><rect x="40" y="36" width="120" height="56" rx="10" fill="#151a20" stroke="#2d323a"/>
+            <g fill="#0b0d10" stroke="#3a414b"><circle cx="64" cy="76" r="8"/><circle cx="88" cy="76" r="8"/><circle cx="112" cy="76" r="8"/><circle cx="136" cy="76" r="8"/></g>
+            <rect x="80" y="44" width="40" height="16" rx="3" fill="#0b0d10" stroke="#ff4d4d" stroke-opacity=".7"/><text x="88" y="56" fill="#ff4d4d">01</text></g>
+          <path d="M174 64c10-10 10-22 0-32M188 72c18-18 18-38 0-56" fill="none" stroke="#19d3ff" stroke-width="1.6" class="blink"/>
+          <rect x="220" y="30" width="110" height="66" rx="10" fill="#151a20" stroke="#19d3ff" stroke-opacity=".55"/><text x="236" y="70" fill="#19d3ff">TBBR VX</text>
+          <text x="18" y="16">BLE-MIDI · USB MIDI</text><text x="290" y="16">2 LINKS</text>
+        </svg></div>
+        <h3 data-t="Bluetooth et pédalier|Bluetooth and footswitch"></h3><p data-t="L'app et un pédalier BLE-MIDI (M-VAVE Chocolate…) se connectent en même temps : change de son au pied pendant que tu règles depuis le téléphone.|The app and a BLE-MIDI footswitch (M-VAVE Chocolate…) connect at the same time: switch sounds with your foot while you tweak from the phone."></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="voice">
+    <div class="nam-hero">
+      <div class="nam-copy">
+        <div class="kicker" data-t="Détection de hauteur · dans la pédale|Pitch detection · in the pedal"></div>
+        <h2 data-t="Ta voix, juste et accompagnée.|Your voice, in tune and harmonized."></h2>
+        <p class="lead" data-t="Autotune et harmoniseur reposent sur la même analyse : la pédale mesure la note que tu chantes toutes les 10,7 ms (méthode YIN), puis décale la voix avec deux têtes de lecture dont la fenêtre suit ta propre période. Résultat : moins de « gargouillis » que les décaleurs à fenêtre fixe, et une charge de calcul régulière, sans pic.|Autotune and harmonizer share the same analysis: the pedal measures the note you sing every 10.7 ms (YIN method), then shifts the voice with two read heads whose window follows your own period. The result: less “warble” than fixed-window shifters, and a steady CPU load, with no spikes."></p>
+        <div class="nam-stats">
+          <div class="n"><b>70–1000</b><span data-t="Hz suivis|Hz tracked"></span></div>
+          <div class="n"><b>10.7</b><span data-t="ms par analyse|ms per analysis"></span></div>
+          <div class="n"><b>2</b><span data-t="voix d'harmonie|harmony voices"></span></div>
+        </div>
+      </div>
+      <div class="nam-visual" data-no-i18n>
+        <svg viewBox="0 0 420 300" aria-hidden="true">
+          <defs><radialGradient id="ng" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#19d3ff" stop-opacity=".18"/><stop offset="1" stop-color="#19d3ff" stop-opacity="0"/></radialGradient></defs>
+          <rect width="420" height="300" fill="url(#ng)"/>
+          <g stroke="#22262d" stroke-width="1"><path d="M40 70h360M40 110h360M40 150h360M40 190h360M40 230h360"/></g>
+          <g font-family="JetBrains Mono, monospace"><text x="14" y="74">G</text><text x="14" y="114">E</text><text x="14" y="154">D</text><text x="14" y="194">C</text><text x="14" y="234">A</text></g>
+          <path d="M40 200C70 196 84 176 110 170s40 0 60-12 30-30 60-26 40 30 70 28 50-22 70-24 30-6 40-6" fill="none" stroke="#9cefff" stroke-width="1.2" class="dash" opacity=".6"/>
+          <path d="M40 190H110V150H230V110H300V150H400" fill="none" stroke="#19d3ff" stroke-width="2.4"/>
+          <path d="M40 150H110V110H230V70H300V110H400" fill="none" stroke="#3ddc84" stroke-width="1.6" opacity=".8" class="float"/>
+          <g fill="#19d3ff"><circle cx="110" cy="150" r="3" class="blink"/><circle cx="230" cy="110" r="3" class="blink" style="animation-delay:.7s"/><circle cx="300" cy="150" r="3" class="blink" style="animation-delay:1.4s"/></g>
+          <rect x="250" y="252" width="150" height="30" rx="7" fill="#0b0d10" stroke="#3a414b"/>
+          <circle cx="268" cy="267" r="5" fill="#9cefff"/><text x="278" y="270">IN</text><circle cx="312" cy="267" r="5" fill="#19d3ff"/><text x="322" y="270">TUNED</text><circle cx="368" cy="267" r="5" fill="#3ddc84"/><text x="378" y="270">3RD</text>
+          <text x="40" y="34" fill="#5f6772">PITCH · YIN</text><text x="324" y="34" fill="#19d3ff">C MAJOR</text>
+        </svg>
+      </div>
+    </div>
+    <div class="nam-points">
+      <div class="nam-point"><b data-t="Tonalité et gamme par bloc|Key and scale per block"></b><span data-t="Chaque preset garde sa tonalité : un son par chanson.|Each preset keeps its key: one sound per song."></span></div>
+      <div class="nam-point"><b data-t="Harmonies diatoniques|Diatonic harmonies"></b><span data-t="La tierce reste majeure ou mineure selon la note, comme un vrai chœur.|The third stays major or minor depending on the note, like a real choir."></span></div>
+      <div class="nam-point"><b data-t="Voix seule en entrée|Solo voice input"></b><span data-t="La détection suit une seule voix ; un mélange voix + guitare la perturbe.|Detection follows a single voice; a voice + guitar mix confuses it."></span></div>
+    </div>
+  </section>
+
+  <section id="presets">
+    <h2 data-t="12 sons vocaux d'usine|12 factory vocal sounds"></h2>
+    <p class="sub" data-t="Chaque son a quatre scènes prêtes : Verse (couplet), Chorus (refrain, doubleur ou harmonies en plus), Dry (voix seule traitée) et Lead (plus d'écho et de réverbe). Harmonies et autotune sont réglés en Do majeur : change la tonalité dans le bloc.|Each sound has four ready scenes: Verse, Chorus (adds doubler or harmonies), Dry (processed voice only) and Lead (more echo and reverb). Harmonies and autotune are set to C major: change the key in the block."></p>
+    <div class="fx-list" id="presetList"></div>
+  </section>
+
+  <section id="effects">
+    <h2 id="fxTitle" data-t="Tous les blocs, dans la pédale|Every block, inside the pedal"></h2>
+    <p class="sub" data-t="Les blocs vocaux sont en surbrillance ; les blocs de TBBR (drives, amplis, baffles) restent disponibles pour salir une voix ou jouer de la guitare.|Vocal blocks are highlighted; TBBR blocks (drives, amps, cabs) remain available to dirty up a voice or play guitar."></p>
+    <div class="fx-list" id="fxList"></div>
+  </section>
+
+  <section id="specs">
+    <h2 data-t="Sous le capot|Under the hood"></h2>
+    <p class="sub" data-t="La base de TBBR fw7, avec le moteur vocal en plus.|The TBBR fw7 base, with the vocal engine on top."></p>
+    <div class="grid g3">
+      <div class="card">
+        <div class="stat"><b class="big">396</b><span class="unit">MHz</span><span class="mini" data-t="2 cœurs|2 cores"></span></div>
+        <div class="spark"><i style="--h:.32;--i:1"></i><i style="--h:.55;--i:2"></i><i style="--h:.42;--i:3"></i><i style="--h:.8;--i:4"></i><i style="--h:.62;--i:5"></i><i style="--h:.95;--i:6"></i><i style="--h:.48;--i:7"></i><i style="--h:.7;--i:8"></i></div>
+        <h3 data-t="AC791N double cœur|AC791N dual-core"></h3><p data-t="Audio 48 kHz par blocs de 128 échantillons. Analyse de hauteur étalée sur chaque échantillon : pas de pic de charge.|48 kHz audio in 128-sample blocks. Pitch analysis spread over every sample: no load spikes."></p>
+      </div>
+      <div class="card">
+        <div class="stat"><b class="big">48</b><span class="unit" data-t="presets|presets"></span><span class="mini" data-t="8 scènes|8 scenes"></span></div>
+        <div class="spark"><i style="--h:.2;--i:1"></i><i style="--h:.38;--i:2"></i><i style="--h:.55;--i:3"></i><i style="--h:.7;--i:4"></i><i style="--h:.86;--i:5"></i><i style="--h:.64;--i:6"></i><i style="--h:.92;--i:7"></i><i style="--h:.5;--i:8"></i></div>
+        <h3 data-t="48 presets · 8 scènes|48 presets · 8 scenes"></h3><p data-t="Chaque preset garde ses blocs, ses réglages, sa tonalité et huit scènes. Tout est stocké dans la pédale.|Each preset keeps its blocks, settings, key and eight scenes. Everything is stored in the pedal."></p>
+      </div>
+      <div class="card">
+        <div class="stat"><b class="big">2×8</b><span class="unit" data-t="grille|grid"></span><span class="mini" data-t="A / B|A / B"></span></div>
+        <div class="spark"><i style="--h:.5;--i:1"></i><i style="--h:.5;--i:2"></i><i style="--h:.5;--i:3"></i><i style="--h:.5;--i:4"></i><i style="--h:.5;--i:5"></i><i style="--h:.5;--i:6"></i><i style="--h:.5;--i:7"></i><i style="--h:.5;--i:8"></i></div>
+        <h3 data-t="Grille 2 × 8|2 × 8 grid"></h3><p data-t="Chaînes en série ou sections parallèles : voix sèche d'un côté, harmonies et réverbe de l'autre.|Serial chains or parallel sections: dry voice on one side, harmonies and reverb on the other."></p>
+      </div>
+      <div class="card">
+        <div class="stat"><b class="big" style="font-size:30px">BLE</b><span class="unit">MIDI</span><span class="mini" data-t="+ USB|+ USB"></span></div>
+        <div class="spark"><i style="--h:.36;--i:1"></i><i style="--h:.58;--i:2"></i><i style="--h:.74;--i:3"></i><i style="--h:.44;--i:4"></i><i style="--h:.88;--i:5"></i><i style="--h:.66;--i:6"></i><i style="--h:.52;--i:7"></i><i style="--h:.8;--i:8"></i></div>
+        <h3 data-t="USB MIDI + Bluetooth LE|USB MIDI + Bluetooth LE"></h3><p data-t="Sans pilote en USB. En Bluetooth LE, l'app et un contrôleur BLE-MIDI peuvent être connectés ensemble ; Program Change pour changer de son.|Driverless over USB. Over Bluetooth LE, the app and a BLE-MIDI controller can be connected together; Program Change switches sounds."></p>
+      </div>
+      <div class="card">
+        <div class="stat"><b class="big">6</b><span class="unit" data-t="blocs vocaux|vocal blocks"></span></div>
+        <div class="spark"><i style="--h:.4;--i:1"></i><i style="--h:.7;--i:2"></i><i style="--h:.5;--i:3"></i><i style="--h:.9;--i:4"></i><i style="--h:.6;--i:5"></i><i style="--h:.8;--i:6"></i><i style="--h:.45;--i:7"></i><i style="--h:.75;--i:8"></i></div>
+        <h3 data-t="Moteur vocal|Vocal engine"></h3><p data-t="Autotune, harmoniseur, doubleur, de-esser, coupe-bas et compresseur studio, en plus des délais, réverbes et modulations de TBBR.|Autotune, harmonizer, doubler, de-esser, low cut and studio compressor, on top of TBBR's delays, reverbs and modulation."></p>
+      </div>
+      <div class="card">
+        <div class="stat"><b class="big">0</b><span class="unit" data-t="écriture bootloader|bootloader writes"></span></div>
+        <div class="spark"><i style="--h:.9;--i:1"></i><i style="--h:.7;--i:2"></i><i style="--h:.82;--i:3"></i><i style="--h:.6;--i:4"></i><i style="--h:.94;--i:5"></i><i style="--h:.55;--i:6"></i><i style="--h:.76;--i:7"></i><i style="--h:.88;--i:8"></i></div>
+        <h3 data-t="Mises à jour récupérables|Recovery-safe updates"></h3><p data-t="Le bootloader n'est jamais modifié. Chaque secteur écrit est relu, et la sauvegarde complète permet de revenir au firmware M-VAVE ou à TBBR.|The bootloader is never modified. Every written sector is read back, and the full backup lets you return to the M-VAVE firmware or to TBBR."></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="compat">
+    <h2 data-t="Ce qu'il te faut|What you need"></h2>
+    <p class="sub" data-t="Pour installer et utiliser TBBR VX.|To install and use TBBR VX."></p>
+    <div class="grid g4">
+      <div class="card">
+        <div class="card-ico"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><circle cx="9" cy="13" r="1.4"/><circle cx="15" cy="13" r="1.4"/><path d="M8 4h8M9 17h6"/></svg></div>
+        <h3 data-t="Pédale|Pedal"></h3><p data-t="M-VAVE BlackBox en firmware officiel V19, ou déjà en TBBR. Les versions M-VAVE 022 et 023 doivent d'abord repasser en V19 avec M-UPGRADE.|M-VAVE BlackBox on official V19 firmware, or already running TBBR. M-VAVE versions 022 and 023 must first go back to V19 with M-UPGRADE."></p>
+      </div>
+      <div class="card">
+        <div class="card-ico"><svg class="ic"><use href="#i-mic"/></svg></div>
+        <h3 data-t="Micro + préampli|Mic + preamp"></h3><p data-t="Un micro et un préampli micro (ou une table) qui sort au niveau ligne. Pas de micro branché directement : l'entrée est prévue pour une guitare.|A microphone and a mic preamp (or a mixer) with a line-level output. No mic plugged in directly: the input is designed for a guitar."></p>
+      </div>
+      <div class="card">
+        <div class="card-ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></div>
+        <h3 data-t="Windows|Windows"></h3><p data-t="Windows 10 ou 11 pour installer et mettre à jour le firmware. L'app de bureau est portable : un seul exe.|Windows 10 or 11 to install and update the firmware. The desktop app is portable: a single exe."></p>
+      </div>
+      <div class="card">
+        <div class="card-ico"><svg class="ic"><use href="#i-phone"/></svg></div>
+        <h3 data-t="Android|Android"></h3><p data-t="Android 7 ou plus, en USB OTG ou en Bluetooth LE. L'app TBBR VX s'installe à côté de l'app TBBR.|Android 7 or newer, over USB OTG or Bluetooth LE. The TBBR VX app installs next to the TBBR app."></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2 data-t="Installer|Install"></h2>
+    <p class="sub" data-h="Environ 5 minutes, sur un PC Windows avec un câble USB. Détails : <a href='doc.html#install'>documentation</a>.|About 5 minutes, on a Windows PC with a USB cable. Details: <a href='doc.html#install'>documentation</a>."></p>
+    <div class="steps">
+      <div class="card"><svg class="step-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warn"/></svg><h3 data-t="Vérifie la version|Check the version"></h3><p data-h="L'installation part du firmware officiel <b>V19</b> ou d'une pédale déjà en TBBR. Pour une version M-VAVE plus récente (022, 023…), installe d'abord la V19 avec M-UPGRADE : <a href='doc.html#v19'>procédure</a>.|Installation starts from the official <b>V19</b> firmware or a pedal already running TBBR. For a newer M-VAVE version (022, 023…), first install V19 with M-UPGRADE: <a href='doc.html#v19'>how to</a>."></p></div>
+      <div class="card"><svg class="step-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg><h3 data-t="Télécharge l'app TBBR VX|Download the TBBR VX app"></h3><p data-h="<a href='https://github.com/mystery2312/tbbr-vx/releases/latest/download/BlackBox_TBBR_App.exe'>L'app de bureau</a> : un seul fichier, rien à installer. Ferme M-UPGRADE et l'app TBBR si elles sont ouvertes.|<a href='https://github.com/mystery2312/tbbr-vx/releases/latest/download/BlackBox_TBBR_App.exe'>The desktop app</a>: a single file, nothing to install. Close M-UPGRADE and the TBBR app if they are open."></p></div>
+      <div class="card"><svg class="step-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-save"/></svg><h3 data-t="Sauvegarde ta pédale|Back up your pedal"></h3><p data-t="Branche la pédale en USB (sans hub), puis Appareil → Ouvrir l'installateur → Sauvegarder. C'est ce qui permet de tout restaurer.|Connect the pedal by USB (no hub), then Device → Open the installer → Back up. This is what lets you restore everything."></p></div>
+      <div class="card"><svg class="step-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"/></svg><h3 data-t="Installe TBBR VX|Install TBBR VX"></h3><p data-t="Clique sur Installer : chaque secteur est relu, le bootloader n'est jamais touché. Venant de TBBR, tes presets sont conservés : une réinitialisation usine charge les 12 sons vocaux.|Click Install: every sector is read back, the bootloader is never touched. Coming from TBBR, your presets are kept: a factory reset loads the 12 vocal sounds."></p></div>
+    </div>
+    <div class="note"><svg class="ic"><use href="#i-warn"/></svg><span data-h="Projet expérimental en bêta, à tes risques et périls. Garde ta sauvegarde : elle permet de tout restaurer. Procédure complète et dépannage : <a href='doc.html'>documentation</a>.|Experimental beta project, at your own risk. Keep your backup: it lets you restore everything. Full procedure and troubleshooting: <a href='doc.html'>documentation</a>."></span></div>
+  </section>
+
+  <section id="faq">
+    <h2 data-t="Questions fréquentes|Frequently asked questions"></h2>
+    <p class="sub" data-h="Les réponses courtes ; la documentation complète est dans <a href='doc.html'>doc.html</a>.|Short answers; the full documentation is in <a href='doc.html'>doc.html</a>."></p>
+    <details class="faq"><summary data-t="Puis-je brancher mon micro directement ?|Can I plug my microphone in directly?"></summary><p data-t="Non. L'entrée de la BlackBox est une entrée guitare à gain fixe : un micro y serait beaucoup trop faible et bruyant. Passe par un préampli micro ou une table qui sort au niveau ligne.|No. The BlackBox input is a fixed-gain guitar input: a microphone would be far too quiet and noisy. Use a mic preamp or a mixer with a line-level output."></p></details>
+    <details class="faq"><summary data-t="Puis-je repasser de TBBR VX à TBBR (guitare) ?|Can I switch back from TBBR VX to TBBR (guitar)?"></summary><p data-t="Oui. Les deux firmwares utilisent la même organisation de la mémoire : installe le paquet TBBR avec l'installateur, presets et IR restent dans la pédale.|Yes. Both firmwares use the same memory layout: install the TBBR package with the installer, presets and IRs stay in the pedal."></p></details>
+    <details class="faq"><summary data-t="Comment changer la tonalité de l'autotune ou des harmonies ?|How do I change the autotune or harmony key?"></summary><p data-t="Dans le bloc Autotune ou Harmonizer : paramètres Tonalité et Gamme. Ils sont enregistrés dans le preset, un preset par chanson par exemple.|In the Autotune or Harmonizer block: Key and Scale parameters. They are saved in the preset, for example one preset per song."></p></details>
+    <details class="faq"><summary data-t="Y a-t-il de la latence ?|Is there latency?"></summary><p data-t="La pédale traite le son par blocs de 128 échantillons (quelques millisecondes). Les voix décalées de l'harmoniseur ajoutent le temps d'une fenêtre d'analyse, de l'ordre de 20 ms, comme sur les processeurs vocaux du commerce ; la voix principale n'est pas retardée.|The pedal processes sound in 128-sample blocks (a few milliseconds). The harmonizer's shifted voices add the length of one analysis window, around 20 ms, as on commercial vocal processors; the main voice is not delayed."></p></details>
+    <details class="faq"><summary data-t="TBBR VX modifie-t-il le bootloader ?|Does TBBR VX modify the bootloader?"></summary><p data-t="Non. Comme TBBR, il ne remplace que la zone application, et chaque secteur est relu après écriture.|No. Like TBBR, it only replaces the application area, and every sector is read back after writing."></p></details>
+    <details class="faq"><summary data-t="Faut-il l'ordinateur pour chanter ?|Do I need a computer to sing?"></summary><p data-t="Non. Une fois installé, tout tourne dans la pédale. L'ordinateur ou le téléphone sert à éditer et à mettre à jour.|No. Once installed, everything runs inside the pedal. The computer or phone is only for editing and updating."></p></details>
+  </section>
+
+  <section id="changelog">
+    <h2 data-t="Journal des versions|Changelog"></h2>
+    <ul class="changelog">
+      <li><b>0.2.0</b><span data-t="Bêta : passage sur la base TBBR fw7 (Bluetooth LE, app et pédalier BLE-MIDI en même temps, 48 presets, 24 IR), logo et écran de démarrage TBBR VX, app Android distincte de TBBR.|Beta: moved to the TBBR fw7 base (Bluetooth LE, app and BLE-MIDI footswitch at the same time, 48 presets, 24 IRs), TBBR VX logo and boot screen, Android app separate from TBBR."></span></li>
+      <li><b>0.1.0</b><span data-t="Moteur vocal : autotune, harmoniseur deux voix, doubleur, de-esser ; 12 sons vocaux d'usine.|Vocal engine: autotune, two-voice harmonizer, doubler, de-esser; 12 factory vocal sounds."></span></li>
+    </ul>
+  </section>
+</main>
+
+<section class="final">
+  <div class="wrap">
+    <div>
+      <div class="kicker" data-t="À toi de chanter|Your turn to sing"></div>
+      <h2 data-t="Prêt à donner de la voix ?|Ready to raise your voice?"></h2>
+      <p class="sub" data-t="Une sauvegarde vérifiée, cinq minutes, et ta BlackBox devient un processeur vocal.|One verified backup, five minutes, and your BlackBox becomes a vocal processor."></p>
+    </div>
+    <div class="download">
+      <a class="dl-card primary" href="https://github.com/mystery2312/tbbr-vx/releases/latest/download/BlackBox_TBBR_App.exe">
+        <span class="dl-ico"><svg class="ic"><use href="#i-down"/></svg></span>
+        <span class="dl-txt"><b data-t="Télécharger Windows|Download for Windows"></b><small data-t="Portable · un seul .exe|Portable · single .exe"></small></span>
+        <span class="dl-arrow">↓</span>
+      </a>
+      <a class="dl-card" href="https://github.com/mystery2312/tbbr-vx/releases/latest/download/TBBR_Android.apk">
+        <span class="dl-ico"><svg class="ic"><use href="#i-phone"/></svg></span>
+        <span class="dl-txt"><b data-t="APK Android|Android APK"></b><small data-t="Android 7+ · USB OTG · Bluetooth|Android 7+ · USB OTG · Bluetooth"></small></span>
+        <span class="dl-arrow">↓</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <p data-h="Code source sur <a href='https://github.com/mystery2312/tbbr-vx'>GitHub</a>, licence GPL-3.0. Variante vocale de <a href='https://github.com/mystery2312/tbbr'>TBBR</a>. Composants tiers : SDK JieLi (Apache-2.0), jl-uboot-tool (MIT), polices Inter et JetBrains Mono (OFL), IR Jester Dyne Productions (CC0), IR: Darwin's Cat, darwinscat.com (CC BY 4.0).|Source code on <a href='https://github.com/mystery2312/tbbr-vx'>GitHub</a>, GPL-3.0 license. Vocal variant of <a href='https://github.com/mystery2312/tbbr'>TBBR</a>. Third-party components: JieLi SDK (Apache-2.0), jl-uboot-tool (MIT), Inter and JetBrains Mono fonts (OFL), Jester Dyne Productions IRs (CC0), IR: Darwin's Cat, darwinscat.com (CC BY 4.0)."></p>
+  <p data-t="M-VAVE, BlackBox et Chocolate sont des marques de leurs propriétaires. Les noms d'amplis et de pédales servent uniquement à décrire le son visé.|M-VAVE, BlackBox and Chocolate are trademarks of their owners. Amp and pedal names are only used to describe the intended sound."></p>
+</div></footer>
+
+<script src="sim/js/data.js"></script>
+<script>
+'use strict';
+let lang = 'en';
+try { const s = localStorage.getItem('tbbrvx.lang'); if (s === 'fr' || s === 'en') lang = s; } catch (e) { /* stockage indisponible */ }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const FX_CAT_EN = { dyn: 'Dynamics', drive: 'Drive', amp: 'Amps', cab: 'Cab / IR', eq: 'EQ', mod: 'Modulation', pitch: 'Pitch', delay: 'Delay', reverb: 'Reverb' };
+const VOCAL = ['autotune', 'harm', 'doubler', 'deess', 'lowcut', 'comp'];
+function renderFx() {
+  const box = document.getElementById('fxList');
+  if (!box || typeof MODELS === 'undefined') return;
+  const cats = Object.keys(CATS).filter(c => c !== 'util');
+  box.innerHTML = cats.map(c => {
+    const list = MODELS.filter(m => m.cat === c);
+    if (!list.length) return '';
+    const name = lang === 'en' ? (FX_CAT_EN[c] || CATS[c].name) : CATS[c].name;
+    const color = CATS[c].color || '#19d3ff';
+    return `<div class="fx-row" style="--c:${color}"><h3><i></i>${esc(name)}<span>${list.length}</span></h3><div class="fx-chips">${list.map(m => `<span class="fx-chip${VOCAL.includes(m.id) ? ' vx' : ''}">${esc(m.name)}</span>`).join('')}</div></div>`;
+  }).join('');
+  const n = MODELS.filter(m => cats.includes(m.cat)).length;
+  document.getElementById('fxTitle').textContent = lang === 'en' ? `${n} blocks, all inside the pedal` : `${n} blocs, tous dans la pédale`;
+}
+/* 12 sons d'usine (data.js : factoryPresets), avec leur chaîne principale */
+const PRESETS_VX = [
+  ['Studio Vocal', '#3aa0ff', 'Plate', 'Plaque'], ['Slapback 50s', '#f5d90a', 'Tape Echo · Spring', 'Écho à bande · Ressort'],
+  ['Ballad Hall', '#b06cff', 'Delay · Hall', 'Délai · Hall'], ['Doubled Rock', '#ff4d4d', 'Doubler · Room', 'Doubleur · Salle'],
+  ['Harmony 3rd', '#3ddc84', 'Harmonizer 3rd · Delay · Plate', 'Harmonie tierce · Délai · Plaque'], ['Harmony Choir', '#2fd6c5', 'Harmonizer 3rd + 5th · Hall', 'Harmonie tierce + quinte · Hall'],
+  ['Pop Autotune', '#ff5fb0', 'Autotune major · Delay · Plate', 'Autotune majeur · Délai · Plaque'], ['Robot Tune', '#9aa3ad', 'Instant autotune · Chorus · Room', 'Autotune immédiat · Chorus · Salle'],
+  ['Ambient Echo', '#ff9f1a', 'Analog Delay · Shimmer', 'Délai analogique · Shimmer'], ['Telephone', '#c98a55', 'Narrow-band EQ · Room', 'EQ bande étroite · Salle'],
+  ['Octave Down', '#6b7cff', 'Pitch −12 · Hall', 'Pitch −12 · Hall'], ['Gospel 3rd Below', '#e8c547', 'Harmonizer 3rd below · Plate', 'Harmonie tierce dessous · Plaque'],
+];
+function renderPresets() {
+  const box = document.getElementById('presetList');
+  box.innerHTML = PRESETS_VX.map(([n, c, en, fr], i) =>
+    `<div class="fx-row" style="--c:${c}"><h3><i></i>${esc(n)}<span>${String(i + 1).padStart(2, '0')}</span></h3><div class="fx-chips"><span class="fx-chip">Low Cut · Comp${i === 7 || i === 9 ? '' : ' · De-Esser'}</span><span class="fx-chip vx">${esc(lang === 'en' ? en : fr)}</span></div></div>`).join('');
+}
+const META = {
+  en: { title: 'TBBR VX — vocal firmware for the BlackBox', desc: 'Open vocal firmware for the M-VAVE BlackBox: autotune, two-voice harmonizer, doubler, de-esser, echoes and reverbs, editor and installer.' },
+  fr: { title: 'TBBR VX — firmware vocal pour la BlackBox', desc: 'Firmware vocal libre pour la M-VAVE BlackBox : autotune, harmoniseur deux voix, doubleur, de-esser, échos et réverbes, éditeur et installateur.' }
+};
+function apply() {
+  document.documentElement.lang = lang;
+  const pick = v => { const p = v.split('|'); return lang === 'en' ? (p[1] ?? p[0]) : p[0]; };
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = pick(el.dataset.t); });
+  document.querySelectorAll('[data-h]').forEach(el => { el.innerHTML = pick(el.dataset.h); });
+  document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  const m = META[lang]; document.title = m.title;
+  const d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute('content', m.desc);
+  renderFx(); renderPresets();
+}
+document.getElementById('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; try { localStorage.setItem('tbbrvx.lang', lang); } catch (x) { /* ignoré */ } apply(); const f = document.querySelector('.pedal iframe'); if (f) f.src = f.src; });
+apply();
+fetch('https://api.github.com/repos/mystery2312/tbbr-vx/releases/latest').then(r => r.ok ? r.json() : null).then(j => {
+  document.getElementById('ver').textContent = j && j.tag_name ? j.tag_name : (lang === 'en' ? 'beta' : 'bêta');
+}).catch(() => { document.getElementById('ver').textContent = lang === 'en' ? 'beta' : 'bêta'; });
+</script>
+</body>
+</html>

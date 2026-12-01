@@ -1,0 +1,55 @@
+{
+  "name": "tbbr-vx",
+  "version": "0.2.0-beta.1",
+  "description": "TBBR VX - application de bureau (effets vocaux)",
+  "main": "main.js",
+  "author": "TBBR",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.tbbr.vx",
+    "productName": "TBBR VX",
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "package.json",
+      "build/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../interface/app",
+        "to": "app",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "TBBR_VX_App_${version}.exe"
+    },
+    "portable": {
+      "artifactName": "TBBR_VX_App_${version}.exe"
+    }
+  }
+}

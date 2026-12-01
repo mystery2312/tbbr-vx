@@ -14,6 +14,7 @@
 !/installer/
 !/electron/
 !/android/
+!/.gitattributes
 !/tests/
 !/tools/
 /tests/e2e/emu/out/
@@ -22,11 +23,13 @@
 /fw_maison/*
 !/fw_maison/fw6/
 !/fw_maison/reboot/
+!/fw_maison/fw7/
 
 !/scripts/
 /scripts/*
 !/scripts/bb_tool.py
 !/scripts/mkfw.py
+!/scripts/migrate_l2.py
 
 # ---- sorties de compilation et fichiers locaux (partout)
 *.o
@@ -69,3 +72,15 @@ node_modules/
 *.jks
 *.keystore
 *.pass
+# fw7 : sorties de compilation ; police rendue depuis une police propriétaire (console de débogage) : locale seulement
+/fw_maison/fw7/out/
+/fw_maison/fw7/lcdfont.h
+
+# app iOS : assets web générés et projet XcodeGen
+/ios/TBBR/Web/*
+!/ios/TBBR/Web/.gitkeep
+/ios/TBBR/Info.plist
+/ios/TBBR.xcodeproj/
+/ios/build/
+/ios/Payload/
+/ios/*.ipa
