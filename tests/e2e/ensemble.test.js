@@ -1,7 +1,7 @@
 /* ensemble.test.js : firmware + app de bureau + APK + app web, ensemble, sur UNE pédale émulée (même flash).
- *   1. app de bureau (Electron réel) : preset avec capture NAM + IR, sauvé dans la pédale puis exporté ;
- *   2. téléphone (fichiers de l'APK, pont Android) : voit ce preset, importe le fichier exporté (NAM/IR envoyés), le sauve ;
- *   3. pédale redémarrée ; app web (navigateur) : retrouve tout, la pédale joue le preset du téléphone avec les bons slots. */
+ *   1. app de bureau (Electron réel) : preset vocal (harmoniseur + hall), sauvé dans la pédale puis exporté ;
+ *   2. téléphone (fichiers de l'APK, pont Android) : voit ce preset, importe le fichier exporté, le sauve ;
+ *   3. pédale redémarrée ; app web (navigateur) : retrouve tout, la pédale joue le preset du téléphone avec ses réglages. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -18,17 +18,11 @@ const APK = process.env.E2E_APK || path.join(ROOT, 'android', 'app', 'build', 'o
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tbbr-ensemble-'));
 const list = p => p.json(CMD.PRESET_LIST, [], CMD.PRESET_LIST, 0);
 
-/* preset « Ensemble » : NAM (slot 2) + IR (slot 4), créés dans l'app ; renvoie son emplacement */
+/* preset « Ensemble » : harmoniseur (tonalité D = 2) + hall, créé dans l'app ; renvoie son emplacement */
 const BUILD = async () => {
-  const w = Float32Array.from({ length: 1871 }, (_, i) => Math.sin(i * 0.21) * 0.1), id = uid();
-  await idb.put(id, { cfg: new Uint8Array(0), weights: w });
-  S.nams[2] = { name: 'Ensemble NAM', file: 'e.nam', arch: 'WaveNet', a2: true, sr: 48000, nWeights: 1871, bytes: 7484, meta: {}, added: Date.now(), onDevice: false, id };
-  const ir = Float32Array.from({ length: 2048 }, (_, i) => Math.exp(-i / 150) * Math.cos(i * 0.4));
-  S.irs[4] = { name: 'Ensemble IR', user: true, rate: 48000, len: 2048, srcLen: 2048, srcRate: 48000, data: f2b(ir) };
-  U.irCache.delete(4);
-  const p = initPreset(), bn = { uid: uid(), model: 'nam' }, bi = { uid: uid(), model: 'ir' };
-  p.name = 'Ensemble'; p.lanes[0] = [bn, bi, null, null, null, null, null, null];
-  p.scenes.forEach(s => { s.state = { [bn.uid]: { on: true, p: { ...defaultParams('nam'), slot: 2 } }, [bi.uid]: { on: true, p: { ...defaultParams('ir'), slot: 4 } } }; });
+  const p = initPreset(), bh = { uid: uid(), model: 'harm' }, bv = { uid: uid(), model: 'hall' };
+  p.name = 'Ensemble'; p.lanes[0] = [bh, bv, null, null, null, null, null, null];
+  p.scenes.forEach(s => { s.state = { [bh.uid]: { on: true, p: { ...defaultParams('harm'), key: 2 } }, [bv.uid]: { on: true, p: defaultParams('hall') } }; });
   replacePreset(p); persist();
   return S.cur;
 };
@@ -52,8 +46,6 @@ test('firmware + app de bureau + APK + app web sur la même pédale', { skip: !f
       await d.run(() => selectPreset(12));
       await d.wait(() => S.cur === 12 && U.dirty.size === 0, null, 6000);
       deskSlot = await d.run(BUILD);
-      await d.run(() => sendNam(2));                                   /* comme les boutons « Envoyer » des pages NAM / IR */
-      await d.run(() => sendIR(4));
       await d.page.waitForTimeout(500);
       await d.page.click('#btnSave');
       await d.wait(() => U.dirty.size === 0, null, 6000);
@@ -62,7 +54,7 @@ test('firmware + app de bureau + APK + app web sur la même pédale', { skip: !f
       assert.deepEqual(d.errors, []);
     } finally { await d.close(); }
     let l = await list(pedal);
-    assert.equal(l.presets[deskSlot], 'Ensemble'); assert.equal(l.nam[2], 'Ensemble NAM'); assert.equal(l.ir[4], 'Ensemble IR');
+    assert.equal(l.presets[deskSlot], 'Ensemble');
 
     /* ---- 2. téléphone : fichiers web de l'APK + pont Android ---- */
     const out = path.join(tmp, 'apk'); fs.mkdirSync(out, { recursive: true });
@@ -77,7 +69,7 @@ test('firmware + app de bureau + APK + app web sur la même pédale', { skip: !f
         assert.equal(await phone.run(i => S.presets[i].name, deskSlot), 'Ensemble', 'le téléphone ne voit pas le preset du PC');
         await phone.run(() => selectPreset(30));
         await phone.wait(() => S.cur === 30 && U.dirty.size === 0, null, 6000);
-        /* import du fichier exporté sur le PC (slots 2 / 4 déjà occupés par les mêmes données : réutilisés) */
+        /* import du fichier exporté sur le PC */
         const fc = phone.page.waitForEvent('filechooser');
         const done = phone.run(() => presetAction('import'));
         await (await fc).setFiles(file);
@@ -96,8 +88,6 @@ test('firmware + app de bureau + APK + app web sur la même pédale', { skip: !f
     await pedal.reboot();
     l = await list(pedal);
     assert.equal(l.presets[deskSlot], 'Ensemble'); assert.equal(l.presets[30], 'Ensemble tel');
-    const nams = l.nam.filter(n => n === 'Ensemble NAM').length, irs = l.ir.filter(n => n === 'Ensemble IR').length;
-    assert.equal(nams, 1, 'capture NAM dupliquée ou perdue (' + nams + ')'); assert.equal(irs, 1, 'IR dupliquée ou perdue (' + irs + ')');
     const srv2 = await serve(), browser2 = await launch();
     try {
       const web = await openApp(browser2, srv2.url, pedal);
@@ -109,8 +99,8 @@ test('firmware + app de bureau + APK + app web sur la même pédale', { skip: !f
         await web.wait(() => S.cur === 30 && P().name === 'Ensemble tel', null, 6000);
         const cur = await pedal.json(CMD.PRESET_GET, [0x7F], CMD.PRESET_GET, 0x7F);
         const row = m => cur.scenes[0].b.find(r => cur.lanes[r[0]][r[1]] === m);
-        assert.equal(l.nam[row('nam')[3]], 'Ensemble NAM', 'la pédale joue une autre capture');
-        assert.equal(l.ir[row('ir')[3]], 'Ensemble IR', 'la pédale joue une autre IR');
+        assert.ok(row('harm') && row('hall'), 'la pédale ne joue pas le preset du téléphone');
+        assert.equal(row('harm')[3], 2, 'tonalité de l\'harmoniseur perdue');
         assert.deepEqual(web.errors, []);
       } finally { await web.close(); }
     } finally { await browser2.close(); await srv2.close(); }

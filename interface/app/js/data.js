@@ -94,31 +94,10 @@ const MODELS = [
   { id: 'gate',  cat: 'dyn', name: 'Noise Gate',  dsp: 4, params: [k('thr', 'Seuil', -60, -96, 0, 1, 'dB'), ms('rel', 'Release', 80, 5, 500), k('depth', 'Profondeur', -80, -96, 0, 1, 'dB')] },
   { id: 'comp',  cat: 'dyn', name: 'Studio Comp', dsp: 4, params: [k('thr', 'Seuil', -20, -60, 0, 1, 'dB'), k('ratio', 'Ratio', 4, 1, 20, 0.1, ':1'), k('att', 'Attaque', 10, 0.1, 100, 0.1, 'ms'), ms('rel', 'Release', 120, 10, 1000), pct('mix', 'Mix', 100), db('lvl', 'Niveau')] },
   { id: 'squash',cat: 'dyn', name: 'Squash Comp', dsp: 4, params: [k('sus', 'Sustain', 6), k('att', 'Attack', 4), pct('mix', 'Blend', 70), k('lvl', 'Level', 5)] },
-  { id: 'boost', cat: 'dyn', name: 'Clean Boost', dsp: 4, params: [k('gain', 'Gain', 6, 0, 20, 0.1, 'dB'), k('tone', 'Tone', 5)] },
   { id: 'deess', cat: 'dyn', name: 'De-Esser',    dsp: 2, params: [hz('freq', 'Fréquence', 6500, 2000, 12000, 100), k('thr', 'Seuil', -30, -60, 0, 1, 'dB'), k('range', 'Réduction', 8, 0, 24, 1, 'dB')] },
 
-  { id: 'green', cat: 'drive', name: 'Green Scream 9', desc: 'Inspirée de l’Ibanez TS9 Tube Screamer', dsp: 15, params: [k('drv', 'Drive', 4), k('tone', 'Tone', 5), k('lvl', 'Level', 6)] },
-  { id: 'od1',   cat: 'drive', name: 'Yellow Drive One', desc: 'Inspirée de la Boss OD-1', dsp: 15, params: [k('drv', 'Over Drive', 5), k('lvl', 'Level', 6)] },
-  { id: 'sd1',   cat: 'drive', name: 'Yellow Super Drive', desc: 'Inspirée de la Boss SD-1', dsp: 15, params: [k('drv', 'Drive', 5), k('tone', 'Tone', 5), k('lvl', 'Level', 6)] },
-  { id: 'bd2',   cat: 'drive', name: 'Blue Drive 2', desc: 'Inspirée de la Boss BD-2 Blues Driver', dsp: 17, params: [k('gain', 'Gain', 5), k('tone', 'Tone', 5), k('lvl', 'Level', 6)] },
-  { id: 'gold',  cat: 'drive', name: 'Gold Horse', desc: 'Inspirée de la Klon Centaur', dsp: 14, params: [k('gain', 'Gain', 3), k('treb', 'Treble', 5), k('out', 'Output', 6)] },
-  { id: 'grit',  cat: 'drive', name: 'Rodent Dist', desc: 'Inspirée de la ProCo RAT', dsp: 15, params: [k('dist', 'Distortion', 6), k('filt', 'Filter', 4), k('vol', 'Volume', 5)] },
-  { id: 'muff',  cat: 'drive', name: 'Pi Fuzz', desc: 'Inspirée de l’Electro-Harmonix Big Muff Pi', dsp: 16, params: [k('sus', 'Sustain', 6), k('tone', 'Tone', 5), k('vol', 'Volume', 6)] },
-  { id: 'fuzz',  cat: 'drive', name: 'Round Fuzz', dsp: 15, params: [k('fuzz', 'Fuzz', 7), k('vol', 'Volume', 5), tog('germ', 'Germanium', true)] },
-  { id: 'metal', cat: 'drive', name: 'Metal Core', dsp: 16, params: [k('dist', 'Dist', 7), k('low', 'Low', 5), k('mid', 'Mid', 4), hz('mfq', 'Mid Freq', 800, 200, 5000, 10), k('high', 'High', 6), k('lvl', 'Level', 5)] },
 
-  { id: 'usclean', cat: 'amp', name: 'US Double Clean', desc: 'Inspiré du Fender Twin Reverb', dsp: 26, params: AMP([tog('bright', 'Bright', true)]) },
-  { id: 'chime',   cat: 'amp', name: 'Class A 30 TB', desc: 'Inspiré du Vox AC30 Top Boost', dsp: 31, params: [k('gain', 'Volume', 5), k('bass', 'Bass', 5), k('mid', 'Mid', 5), k('treb', 'Treble', 5), k('pres', 'Cut', 3), k('mast', 'Master', 5), sel('ch', 'Canal', ['Normal', 'Top Boost'], 1)] },
-  { id: 'brit',    cat: 'amp', name: 'Brit 800 Lead', desc: 'Inspiré du Marshall JCM800 2203', dsp: 32, params: AMP() },
-  { id: 'plexi',   cat: 'amp', name: 'Plexi 68', desc: 'Inspiré du Marshall Super Lead 1959', dsp: 26, params: AMP([sel('jump', 'Canaux', ['Normal', 'Bright', 'Jumped'], 2)]) },
-  { id: 'rect',    cat: 'amp', name: 'Cali Rectified', desc: 'Inspiré du Mesa/Boogie Dual Rectifier', dsp: 36, params: AMP([sel('mode', 'Mode', ['Raw', 'Vintage', 'Modern'], 2), sel('rect', 'Redresseur', ['Tube', 'Diode'], 1)]) },
-  { id: 'lead51',  cat: 'amp', name: 'Lead 5-1-50', desc: 'Inspiré du Peavey 5150 (canal Lead)', dsp: 36, params: AMP([k('res', 'Resonance', 5)]) },
-  { id: 'nam',     cat: 'amp', name: 'NAM Loader',      dsp: 31, params: [{ id: 'slot', name: 'Capture', type: 'nam', def: 0 }, db('in', 'Entrée'), db('out', 'Sortie', 0, -24, 12), db('bass', 'Bass'), db('mid', 'Mid'), db('treb', 'Treble'), tog('norm', 'Normaliser', true)] },
-  { id: 'bassamp', cat: 'amp', name: 'Bass SVx',        dsp: 15, params: [k('gain', 'Gain', 4), k('bass', 'Bass', 6), k('lmid', 'Lo-Mid', 5), k('hmid', 'Hi-Mid', 5), k('treb', 'Treble', 5), k('mast', 'Master', 5), tog('ultra', 'Ultra Lo', false)] },
 
-  { id: 'ir',     cat: 'cab', name: 'IR Loader', dsp: 24, params: [{ id: 'slot', name: 'IR', type: 'ir', def: 0 }, hz('lc', 'Low Cut', 80, 20, 500), hz('hc', 'High Cut', 8000, 2000, 20000, 10), pct('mix', 'Mix', 100), db('lvl', 'Niveau')] },
-  { id: 'cab412', cat: 'cab', name: '4x12 V30',  dsp: 19,  params: [sel('mic', 'Baffle', ['V30 SM57 A', 'V30 SM57 B', 'V30 Dyn 75', 'V30 + G12F', '4x12 fermé']), k('pos', 'Position', 3, 0, 10), k('dist', 'Distance', 2, 0, 10), hz('lc', 'Low Cut', 80, 20, 500), hz('hc', 'High Cut', 9000, 2000, 20000, 10)] },
-  { id: 'cab212', cat: 'cab', name: 'Combo',     dsp: 19,  params: [sel('mic', 'Baffle', ['2x12 ouvert', '2x12 fermé', '2x12 mi-ouvert', '1x12 ouvert', '1x12 fermé', '4x10 ouvert'], 0), k('pos', 'Position', 4, 0, 10), k('dist', 'Distance', 2, 0, 10), hz('lc', 'Low Cut', 80, 20, 500), hz('hc', 'High Cut', 9000, 2000, 20000, 10)] },
 
   { id: 'peq', cat: 'eq', name: 'Parametric EQ', dsp: 6, params: [db('lf', 'Low'), db('lmf', 'Lo-Mid'), hz('lmq', 'Lo-Mid Hz', 400, 100, 2000, 10), db('hmf', 'Hi-Mid'), hz('hmq', 'Hi-Mid Hz', 2500, 1000, 8000, 10), db('hf', 'High'), db('lvl', 'Niveau')] },
   { id: 'geq', cat: 'eq', name: 'Graphic EQ 7',  dsp: 9, params: [db('b1', '100'), db('b2', '200'), db('b3', '400'), db('b4', '800'), db('b5', '1.6k'), db('b6', '3.2k'), db('b7', '6.4k'), db('lvl', 'Niveau')] },
@@ -128,11 +107,9 @@ const MODELS = [
   { id: 'flanger', cat: 'mod', name: 'Flanger',  dsp: 6, params: [hz('rate', 'Rate', 0.3, 0.05, 10, 0.05), pct('depth', 'Depth', 60), k('fb', 'Feedback', 50, -100, 100, 1, '%'), pct('mix', 'Mix', 50)] },
   { id: 'phaser',  cat: 'mod', name: 'Phaser',   dsp: 7, params: [hz('rate', 'Rate', 0.5, 0.05, 10, 0.05), pct('depth', 'Depth', 70), pct('fb', 'Feedback', 30), sel('st', 'Étages', ['4', '8', '12'])] },
   { id: 'trem',    cat: 'mod', name: 'Tremolo',  dsp: 4, params: [hz('rate', 'Rate', 4, 0.1, 15, 0.1), pct('depth', 'Depth', 60), sel('shape', 'Forme', ['Sine', 'Tri', 'Square']), sel('sync', 'Sync', SYNC)] },
-  { id: 'vibe',    cat: 'mod', name: 'Uni-Vibe', dsp: 6, params: [k('speed', 'Speed', 4), k('int', 'Intensity', 6), sel('mode', 'Mode', ['Chorus', 'Vibrato'])] },
   { id: 'rotary',  cat: 'mod', name: 'Rotary',   dsp: 6, params: [sel('speed', 'Vitesse', ['Slow', 'Fast']), k('drive', 'Drive', 3), pct('mix', 'Mix', 100), k('horn', 'Horn/Drum', 5)] },
   { id: 'doubler', cat: 'mod', name: 'Doubler',  dsp: 4, params: [k('detune', 'Détune', 10, 0, 30, 1, 'ct'), ms('time', 'Time', 18, 8, 40), pct('mix', 'Mix', 50)] },
 
-  { id: 'octave', cat: 'pitch', name: 'Octaver',     dsp: 5, params: [pct('o1', 'Oct −1', 50), pct('o2', 'Oct −2', 0), pct('up', 'Oct +1', 0), pct('dry', 'Dry', 100)] },
   { id: 'shift',  cat: 'pitch', name: 'Pitch Shift', dsp: 5, params: [k('semi', 'Demi-tons', 12, -24, 24, 1, 'st'), k('cent', 'Détune', 0, -50, 50, 1, 'ct'), pct('mix', 'Mix', 50)] },
   /* TBBR VX : harmoniseur vocal (suit la note chantée, intervalles dans la gamme) et autotune (vocal.c) */
   { id: 'harm',   cat: 'pitch', name: 'Harmonizer',  dsp: 28, params: [sel('key', 'Tonalité', NOTE_NAMES), sel('scale', 'Gamme', ['Majeure', 'Mineure', 'Dorien', 'Mixo']), sel('iv', 'Voix 1', HARM_IV), sel('iv2', 'Voix 2', ['Off', ...HARM_IV]), pct('mix', 'Mix', 50)] },
@@ -153,6 +130,10 @@ const MODELS = [
   { id: 'vol',  cat: 'util', name: 'Volume', dsp: 3, params: [db('lvl', 'Niveau', 0, -40, 12), k('pan', 'Pan', 0, -100, 100, 1, '')] },
   { id: 'fxl',  cat: 'util', name: 'Send / Return', dsp: 3, params: [db('send', 'Send'), db('ret', 'Return'), pct('mix', 'Mix', 100)] },
 ];
+/* TBBR VX : effets pour la voix uniquement. Drives, amplis, NAM, baffles / IR, boost, octaver et uni-vibe de TBBR sont
+ * supprimés du catalogue (app, pédale, presets) ; le firmware garde leurs constantes inactives (gen_catalog.js). */
+/* touches de la pédale (VX) : AMP -> VOX (autotune, harmoniseur, pitch), CAB -> EQ */
+const VX_KEY_LABELS = { FX: 'FX', AMP: 'VOX', MOD: 'MOD', DLY: 'DLY', REV: 'REV', CAB: 'EQ' };
 
 const MODEL = Object.fromEntries(MODELS.map(m => [m.id, m]));
 const defaultParams = mid => Object.fromEntries(MODEL[mid].params.map(p => [p.id, p.def]));
@@ -162,7 +143,7 @@ const presetLabel = i => String(i + 1).padStart(2, '0');                 /* 01 �
 
 function defaultFs(p) {
   const firstOf = cat => p.lanes.flat().find(b => b && MODEL[b.model].cat === cat);
-  const drv = firstOf('drive') || firstOf('dyn'), mod = firstOf('mod') || firstOf('delay'), rev = firstOf('reverb');
+  const drv = firstOf('pitch') || firstOf('dyn'), mod = firstOf('mod') || firstOf('delay'), rev = firstOf('reverb');   /* VX : FS1 = harmonie / autotune */
   return [
     { press: drv ? 'block:' + drv.uid : 'presetDown', hold: 'presetDown', color: '#ff9f1a' },
     { press: mod ? 'block:' + mod.uid : 'tap', hold: 'tuner', color: '#3aa0ff' },
@@ -192,14 +173,12 @@ function makePreset(name, color, laneA, opt = {}) {
   place(laneA, 0, 0);
   if (opt.laneB) place(opt.laneB, 1, 0);
   for (let i = 0; i < SCENES; i++) p.scenes.push({ name: SCENE_NAMES[i], state: JSON.parse(JSON.stringify(base)) });
-  /* Variantes : Lead = drives/boost ON + delay ON ; Clean = drives OFF ; Solo = Lead + reverb plus large */
+  /* Variantes (scènes 1 et 3) : délais actifs, plus d'écho et de réverbe en scène 3 */
   for (const b of p.lanes.flat()) {
     if (!b) continue;
     const cat = MODEL[b.model].cat;
-    const L = p.scenes[1].state[b.uid], C = p.scenes[2].state[b.uid], S = p.scenes[3].state[b.uid];
-    if (cat === 'drive' || b.model === 'boost') { L.on = true; S.on = true; C.on = false; }
+    const L = p.scenes[1].state[b.uid], S = p.scenes[3].state[b.uid];
     if (cat === 'delay') { L.on = true; S.on = true; S.p.mix = Math.min(100, (S.p.mix || 25) + 10); }
-    if (cat === 'amp') { S.p.gain = Math.min(10, +(S.p.gain + 1.5).toFixed(1)); C.p.gain = Math.max(0, +(C.p.gain - 2).toFixed(1)); }
     if (cat === 'reverb' && 'mix' in S.p) S.p.mix = Math.min(100, S.p.mix + 15);
   }
   p.fs = defaultFs(p);
@@ -216,25 +195,6 @@ function setScene(p, i, uid, on, over) {
 }
 function renameScenes(p, names) { names.forEach((n, i) => { if (p.scenes[i]) p.scenes[i].name = n; }); }
 
-/* Stairway : un seul Plexi ; gain bas (intro, couplets) ou haut + boost (lead, solo) selon la scène. */
-function stairwayPreset() {
-  const p = makePreset('Stairway to Heaven', '#f5d90a', [
-    ['boost', { gain: 8, tone: 6.5 }, false],
-    ['plexi', { gain: 2.5, bass: 4.5, mid: 6, treb: 6.5, pres: 5, mast: 8, jump: 1 }],
-    ['cab412', { mic: 3, pos: 4, dist: 2 }],
-    ['ddl', { time: 430, fb: 25, mix: 15 }],
-    ['plate', { decay: 2.4, pre: 30, mix: 22, tone: 5, lc: 100 }],
-  ], { tempo: 82 });
-  const bo = p.lanes[0][0].uid, px = p.lanes[0][1].uid;
-  const clean = [0, 2, 4, 5, 6, 7];
-  for (let i = 0; i < SCENES; i++) {
-    const c = clean.includes(i);
-    setScene(p, i, px, true, c ? { gain: FP.stairwayClean } : { gain: FP.stairwayLead, mast: FP.stairwayLeadMast });
-    setScene(p, i, bo, !c, { gain: 3 });
-  }
-  renameScenes(p, ['Intro', 'Lead', 'Clean', 'Solo', 'Verse', 'Chorus', 'Bridge', 'Outro']);
-  return p;
-}
 /* bloc (le premier de ce modèle) actif seulement dans les scènes listées, avec réglages propres à ces scènes */
 function onlyIn(p, mid, scenes, over) {
   const b = p.lanes.flat().find(x => x && x.model === mid);
@@ -242,55 +202,55 @@ function onlyIn(p, mid, scenes, over) {
   for (let i = 0; i < SCENES; i++) setScene(p, i, b.uid, scenes.includes(i), scenes.includes(i) ? over : null);
   return p;
 }
-/* Gains et volumes des presets d'usine, réglés par mesure (tests\e2e\emu\preset_tune.js) : début de saturation de chaque
-   son proche de l'original (clair, bord de saturation, crunch, gain élevé, métal), volumes égalisés (saturés -6 dBFS RMS ;
-   clairs limités par leurs crêtes, ~8 dB plus bas comme sur un vrai ampli), scène Lead = Rhythm + 0..3 dB. */
-const FP = {
-  stairwayClean: 1, stairwayLead: 6.5, stairwayLeadMast: 3,
-  gain: [8, 0, 4.5, 1.5, 5, 3, 7.5, 1, 7, 4.5, 0, 4, 1.5, 4.5, 6, 7, 5.5, 6, 5.5, 8],
-  level: [-2.5, 3, -1, 2.5, 1.5, 5.5, 6, -1.5, -8.5, -2, 0, 3.5, 1, -2, 4, -1.5, -0.5, -1, -0.5, -1.5],
-  lead: { 2: ['grit', 'vol', 1.5], 3: ['muff', 'vol', 2], 9: ['green', 'lvl', 2.5], 13: ['green', 'lvl', 3.5] },
-};
-
-/* 20 sons stock inspirés de classiques, avec uniquement les modèles du firmware
- * (pas de NAM ni d'IR à charger : baffles d'usine intégrés ; le gate d'entrée global remplace les blocs Gate,
- * gardés seulement en métal). Budget DSP de chacun <= 100 %. */
-/* TBBR VX : 12 sons vocaux d'usine. Scènes : 0 Verse (couplet), 1 Chorus (refrain : doubler / harmonie en plus),
- * 2 Dry (voix seule traitée), 3 Lead (plus d'écho et de réverbe). Chaîne de base : Low Cut -> compresseur -> De-Esser.
- * Harmonies et autotune réglés en Do majeur : changer la tonalité dans le bloc pour chanter dans une autre tonalité. */
+/* TBBR VX : banque vocale d'usine (FACTORY_BANK 5). Scènes : 0 Verse (couplet), 1 Chorus (refrain : doubleur / harmonies
+ * en plus), 2 Dry (voix seule : dynamique et EQ, plus l'effet qui fait le son pour autotune / pitch), 3 Lead (plus d'écho et
+ * de réverbe), 4 Ambience (réverbe et délai très présents). Harmonies et autotune en Do majeur : changer la tonalité dans le bloc.
+ * Budget DSP de chacun <= 100 %. */
 const VOX_SCENES = ['Verse', 'Chorus', 'Dry', 'Lead', 'Ambience', 'Scene F', 'Scene G', 'Scene H'];
 function vox(name, color, chain, opt = {}) {
   const p = makePreset(name, color, chain, opt);
   renameScenes(p, VOX_SCENES);
+  (opt.chorus || []).forEach(m => onlyIn(p, m, [1, 3]));             /* refrain et lead seulement */
+  for (const b of p.lanes.flat()) {
+    if (!b) continue;
+    const cat = MODEL[b.model].cat, amb = p.scenes[4].state[b.uid];
+    if (cat !== 'dyn' && cat !== 'eq' && !(opt.dry || []).includes(b.model)) setScene(p, 2, b.uid, false);
+    if ((cat === 'reverb' || cat === 'delay') && 'mix' in amb.p) { amb.on = true; amb.p.mix = Math.min(100, amb.p.mix + 20); }
+  }
   return p;
 }
 const VOX_BASE = () => [['lowcut', { freq: 100, slope: 0 }], ['comp', { thr: -24, ratio: 3, att: 8, rel: 150, mix: 100, lvl: 3 }], ['deess', { freq: 6500, thr: -30, range: 8 }]];
+const TUNE_PRE = (speed, scale = 1) => [['lowcut', { freq: 110, slope: 0 }], ['autotune', { key: 0, scale, speed, mix: 100 }],
+  ['comp', { thr: -22, ratio: 4, att: 5, rel: 120, mix: 100, lvl: 3 }], ['deess', { freq: 6500, thr: -30, range: 8 }]];
 function factoryPresets() {
-  const D = [2];                                                     /* scène Dry : effets coupés */
   const list = [
+    /* --- voix naturelles --- */
     vox('Studio Vocal', '#3aa0ff', [...VOX_BASE(), ['plate', { decay: 1.6, pre: 20, mix: 16, tone: 5.5, lc: 200 }]]),
+    vox('Warm Ballad', '#b06cff', [...VOX_BASE(), ['ddl', { time: 380, fb: 22, mix: 14, hc: 6000 }], ['hall', { decay: 3.2, pre: 35, mix: 24, tone: 5, lc: 200 }]], { tempo: 72 }),
+    vox('Pop Lead', '#ff5fb0', [...TUNE_PRE(60), ['doubler', { detune: 8, time: 16, mix: 40 }], ['ddl', { time: 250, fb: 18, mix: 12, hc: 7000, sync: 3 }], ['plate', { decay: 1.8, pre: 20, mix: 18, tone: 5, lc: 200 }]], { tempo: 110, chorus: ['doubler'], dry: ['autotune'] }),
+    vox('Rock Lead', '#ff4d4d', [['lowcut', { freq: 120, slope: 0 }], ['squash', { sus: 7, att: 4, mix: 60, lvl: 6 }], ['deess', { freq: 6000, thr: -28, range: 8 }], ['doubler', { detune: 12, time: 20, mix: 50 }], ['tape', { time: 110, fb: 6, mix: 18, wow: 15, age: 3 }], ['room', { decay: 0.9, pre: 10, mix: 14, tone: 5, lc: 150 }]], { tempo: 130, chorus: ['doubler'] }),
+    vox('Doubled Chorus', '#ff7a45', [...VOX_BASE(), ['doubler', { detune: 12, time: 20, mix: 55 }], ['chorus', { rate: 0.6, depth: 25, mix: 20, tone: 6 }], ['room', { decay: 0.8, pre: 10, mix: 12, tone: 5, lc: 150 }]], { chorus: ['doubler'] }),
+    /* --- harmonies --- */
+    vox('Harmony 3rd', '#3ddc84', [...VOX_BASE(), ['harm', { key: 0, scale: 0, iv: 0, iv2: 0, mix: 40 }], ['ddl', { time: 350, fb: 18, mix: 10, hc: 6000 }], ['plate', { decay: 2, pre: 20, mix: 20, tone: 5, lc: 200 }]], { chorus: ['harm'] }),
+    vox('Harmony 3rd Below', '#e8c547', [...VOX_BASE(), ['harm', { key: 0, scale: 0, iv: 2, iv2: 0, mix: 45 }], ['plate', { decay: 2.4, pre: 25, mix: 22, tone: 5, lc: 200 }]], { chorus: ['harm'] }),
+    vox('Choir 3rd + 5th', '#2fd6c5', [...VOX_BASE(), ['harm', { key: 0, scale: 0, iv: 0, iv2: 2, mix: 45 }], ['hall', { decay: 2.8, pre: 30, mix: 24, tone: 5, lc: 200 }]]),
+    vox('Octave Choir', '#6b7cff', [...VOX_BASE(), ['harm', { key: 0, scale: 0, iv: 6, iv2: 8, mix: 40 }], ['hall', { decay: 3, pre: 30, mix: 22, tone: 5, lc: 200 }]]),
+    /* --- autotune --- */
+    vox('Soft Tune', '#ff8fc8', [...TUNE_PRE(80), ['plate', { decay: 1.6, pre: 20, mix: 14, tone: 5, lc: 200 }]], { dry: ['autotune'] }),
+    vox('Hard Tune', '#e91e63', [...TUNE_PRE(5), ['ddl', { time: 300, fb: 15, mix: 12, hc: 7000, sync: 3 }], ['plate', { decay: 1.8, pre: 20, mix: 18, tone: 5, lc: 200 }]], { tempo: 100, dry: ['autotune'] }),
+    vox('Robot Voice', '#9aa3ad', [['lowcut', { freq: 120, slope: 0 }], ['autotune', { key: 0, scale: 0, speed: 0, mix: 100 }], ['comp', { thr: -24, ratio: 4, att: 5, rel: 100, mix: 100, lvl: 3 }], ['chorus', { rate: 0.4, depth: 30, mix: 25, tone: 6 }], ['room', { decay: 0.9, pre: 10, mix: 14, tone: 5, lc: 150 }]], { dry: ['autotune'] }),
+    vox('Tune + Harmony', '#c45bff', [...TUNE_PRE(40), ['harm', { key: 0, scale: 0, iv: 0, iv2: 0, mix: 35 }], ['plate', { decay: 1.8, pre: 20, mix: 18, tone: 5, lc: 200 }]], { chorus: ['harm'], dry: ['autotune'] }),
+    /* --- échos et espaces --- */
     vox('Slapback 50s', '#f5d90a', [...VOX_BASE(), ['tape', { time: 120, fb: 8, mix: 28, wow: 20, age: 4 }], ['spring', { dwell: 4, tone: 5, mix: 18, springs: 1 }]], { tempo: 160 }),
-    vox('Ballad Hall', '#b06cff', [...VOX_BASE(), ['ddl', { time: 380, fb: 22, mix: 14, hc: 6000 }], ['hall', { decay: 3.2, pre: 35, mix: 26, tone: 5, lc: 200 }]], { tempo: 70 }),
-    vox('Doubled Rock', '#ff4d4d', [...VOX_BASE(), ['doubler', { detune: 12, time: 20, mix: 55 }], ['room', { decay: 0.8, pre: 10, mix: 12, tone: 5, lc: 150 }]], { tempo: 120 }),
-    vox('Harmony 3rd', '#3ddc84', [...VOX_BASE(), ['harm', { key: 0, scale: 0, iv: 0, iv2: 0, mix: 40 }], ['ddl', { time: 350, fb: 18, mix: 10, hc: 6000 }], ['plate', { decay: 2, pre: 20, mix: 20, tone: 5, lc: 200 }]]),
-    vox('Harmony Choir', '#2fd6c5', [...VOX_BASE(), ['harm', { key: 0, scale: 0, iv: 0, iv2: 2, mix: 45 }], ['hall', { decay: 2.8, pre: 30, mix: 24, tone: 5, lc: 200 }]]),
-    vox('Pop Autotune', '#ff5fb0', [['lowcut', { freq: 110, slope: 0 }], ['autotune', { key: 0, scale: 1, speed: 35, mix: 100 }], ['comp', { thr: -22, ratio: 4, att: 5, rel: 120, mix: 100, lvl: 3 }], ['deess', { freq: 6500, thr: -30, range: 8 }], ['ddl', { time: 300, fb: 15, mix: 10, hc: 7000 }], ['plate', { decay: 1.8, pre: 20, mix: 18, tone: 6, lc: 200 }]]),
-    vox('Robot Tune', '#9aa3ad', [['lowcut', { freq: 120, slope: 0 }], ['autotune', { key: 0, scale: 0, speed: 0, mix: 100 }], ['comp', { thr: -24, ratio: 4, att: 5, rel: 100, mix: 100, lvl: 3 }], ['chorus', { rate: 0.4, depth: 30, mix: 25, tone: 6 }], ['room', { decay: 0.9, pre: 10, mix: 14, tone: 5, lc: 150 }]]),
-    vox('Ambient Echo', '#ff9f1a', [...VOX_BASE(), ['analog', { time: 520, fb: 45, mix: 26, mod: 30 }], ['shimmer', { decay: 4.5, pre: 40, mix: 28, tone: 5, lc: 250, int: 0, shim: 30 }]], { tempo: 60 }),
+    vox('Dub Echo', '#26a69a', [...VOX_BASE(), ['tape', { time: 375, fb: 55, mix: 30, wow: 30, age: 6 }], ['spring', { dwell: 6, tone: 5, mix: 20, springs: 1 }]], { tempo: 80 }),
+    vox('Ambient Shimmer', '#ff9f1a', [...VOX_BASE(), ['analog', { time: 520, fb: 45, mix: 26, mod: 30 }], ['shimmer', { decay: 4.5, pre: 40, mix: 28, tone: 5, lc: 250, int: 0, shim: 50 }]]),
+    vox('Cathedral', '#7e57c2', [...VOX_BASE(), ['ddl', { time: 450, fb: 20, mix: 10, hc: 5000 }], ['hall', { decay: 7, pre: 60, mix: 32, tone: 4, lc: 250 }]], { tempo: 66 }),
+    /* --- couleurs --- */
     vox('Telephone', '#c98a55', [['lowcut', { freq: 450, slope: 1 }], ['comp', { thr: -26, ratio: 5, att: 3, rel: 80, mix: 100, lvl: 4 }], ['geq', { b1: -12, b2: -6, b3: 2, b4: 6, b5: 4, b6: -10, b7: -12, lvl: 2 }], ['room', { decay: 0.5, pre: 5, mix: 8, tone: 4, lc: 300 }]]),
-    vox('Octave Down', '#6b7cff', [...VOX_BASE(), ['shift', { semi: -12, cent: 0, mix: 35 }], ['hall', { decay: 2.2, pre: 25, mix: 18, tone: 5, lc: 200 }]]),
-    vox('Gospel 3rd Below', '#e8c547', [...VOX_BASE(), ['harm', { key: 0, scale: 0, iv: 2, iv2: 0, mix: 45 }], ['plate', { decay: 2.4, pre: 25, mix: 22, tone: 5, lc: 200 }]]),
+    vox('Octave Down', '#3f51b5', [...VOX_BASE(), ['shift', { semi: -12, cent: 0, mix: 35 }], ['hall', { decay: 2.2, pre: 25, mix: 18, tone: 5, lc: 200 }]], { chorus: ['shift'] }),
+    /* --- parole --- */
+    vox('Podcast Voice', '#a1887f', [['gate', { thr: -58, rel: 80, depth: -80 }], ['lowcut', { freq: 80, slope: 0 }], ['comp', { thr: -24, ratio: 4, att: 5, rel: 120, mix: 100, lvl: 4 }], ['deess', { freq: 6500, thr: -32, range: 10 }], ['peq', { lf: -2, lmf: -2, lmq: 300, hmf: 2, hmq: 4000, hf: 1, lvl: 0 }]]),
   ];
-  /* refrains : doubler / harmonie / octave seulement dans Chorus et Lead ; Dry : uniquement la chaîne de base */
-  list.forEach(p => {
-    ['doubler', 'harm', 'shift'].forEach(m => { if (p.lanes[0].some(b => b && b.model === m)) onlyIn(p, m, [1, 3]); });
-    for (const b of p.lanes[0]) {
-      if (!b) continue;
-      const cat = MODEL[b.model].cat;
-      if (cat === 'delay' || cat === 'reverb' || cat === 'mod' || b.model === 'harm' || b.model === 'shift')
-        D.forEach(s => setScene(p, s, b.uid, false));
-    }
-  });
   const out = [];
   for (let i = 0; i < PRESETS; i++) out.push(list[i] || initPreset());
   return out;

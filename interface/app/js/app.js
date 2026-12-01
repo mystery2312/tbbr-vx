@@ -1531,7 +1531,7 @@ function renderLibrary() {
   lib.append(h('div', { class: 'lib-hint' }, 'Glisse un bloc sur une case de la grille (une case occupée est remplacée). Un simple clic l’ajoute dans la case sélectionnée ou la première libre.'));
   for (const [cat, cd] of Object.entries(CATS)) {
     if (cat === 'util') continue;                              /* catégorie Utilitaire masquée (blocs conservés pour les anciens presets) */
-    const models = MODELS.filter(m => m.cat === cat && (!q || m.name.toLowerCase().includes(q) || cd.name.toLowerCase().includes(q)));
+    const models = MODELS.filter(m => m.cat === cat && !m.hidden && (!q || m.name.toLowerCase().includes(q) || cd.name.toLowerCase().includes(q)));   /* VX : blocs guitare masqués */
     if (!models.length) continue;
     lib.append(h('div', { class: 'lib-cat', '--c': cd.color }, h('i'), cd.name),
       h('div', { class: 'lib-grid' }, models.map(m => {
@@ -1574,15 +1574,16 @@ function attachLibDrag(el, mid) {
  * ========================================================= */
 function openPicker(l, c) {
   const cur = P().lanes[l][c], curCat = cur ? MODEL[cur.model].cat : null;
-  let cat = curCat && curCat !== 'util' ? curCat : (U.pickCat && U.pickCat !== 'util' ? U.pickCat : 'dyn');
+  const shown = id => id !== 'util' && MODELS.some(m => m.cat === id && !m.hidden);      /* VX : catégories sans bloc visible masquées */
+  let cat = curCat && shown(curCat) ? curCat : (U.pickCat && shown(U.pickCat) ? U.pickCat : 'dyn');
   const cats = h('div', { class: 'pk-cats' }), models = h('div', { class: 'pk-models' });
   const draw = () => {
     cats.textContent = ''; models.textContent = '';
     for (const [id, cd] of Object.entries(CATS)) {
-      if (id === 'util') continue;                             /* catégorie Utilitaire masquée */
+      if (!shown(id)) continue;                                /* Utilitaire et catégories guitare (VX) masquées */
       cats.append(h('button', { class: 'pk-cat' + (id === cat ? ' on' : ''), '--c': cd.color, onclick: () => { cat = id; U.pickCat = id; draw(); } }, h('i'), cd.name));
     }
-    MODELS.filter(m => m.cat === cat).forEach(m => models.append(
+    MODELS.filter(m => m.cat === cat && !m.hidden).forEach(m => models.append(
       h('button', { class: 'pk-model', '--c': CATS[m.cat].color, disabled: !fits(m.id, cur && cur.model), title: fits(m.id, cur && cur.model) ? '' : dspRefusal(m.id),
         onclick: () => { if (addBlock(l, c, m.id)) md.close(); } },
         glyph(m.id), h('b', {}, m.name),
@@ -2961,8 +2962,6 @@ function openMenu() {
     T('plus', document.body.classList.contains('dock') ? 'Masquer les blocs' : 'Bibliothèque de blocs', 'Panneau à glisser-déposer', () => { setView('grid'); document.body.classList.toggle('dock'); setSideTab('blocks'); requestAnimationFrame(drawWires); }),
     T('play', 'Live', 'Scènes en grand', openLive),
     T('foot', 'Contrôles', 'Footswitchs, expression', () => setView('foot'), U.view === 'foot'),
-    T('nam', 'Captures NAM', S.nams.filter(Boolean).length + ' / ' + NAM_SLOTS, () => setView('nam'), U.view === 'nam'),
-    T('wave', 'IR', 'Réponses impulsionnelles', () => setView('ir'), U.view === 'ir'),
     T('sliders', 'Global', 'Entrées, sorties, MIDI', () => setView('global'), U.view === 'global'),
     T('chip', 'Appareil', 'Connexion, firmware', () => setView('device'), U.view === 'device'),
     T('chip', 'Écran de la pédale', 'Simulation 240 × 240', () => openScreen()),

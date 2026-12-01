@@ -242,7 +242,7 @@ main > .note { margin: 0 0 8px; }
     <div>
       <div class="kicker" data-t="Firmware vocal libre · M-VAVE BlackBox|Open vocal firmware · M-VAVE BlackBox"></div>
       <h1 data-h="Ta BlackBox,<br><em>pour ta voix.</em>|Your BlackBox,<br><em>for your voice.</em>"></h1>
-      <p class="lead" data-t="TBBR VX transforme la M-VAVE BlackBox en processeur vocal : autotune, harmoniseur à deux voix, doubleur, de-esser, compresseur, échos et réverbes, 12 sons vocaux d'usine. Même éditeur que TBBR, sur PC Windows et Android, en USB ou en Bluetooth.|TBBR VX turns the M-VAVE BlackBox into a vocal processor: autotune, two-voice harmonizer, doubler, de-esser, compressor, echoes and reverbs, 12 factory vocal sounds. Same editor as TBBR, on Windows PC and Android, over USB or Bluetooth."></p>
+      <p class="lead" data-t="TBBR VX transforme la M-VAVE BlackBox en processeur vocal : autotune, harmoniseur à deux voix, doubleur, de-esser, compresseur, échos et réverbes, 20 sons vocaux d'usine. Même éditeur que TBBR, sur PC Windows et Android, en USB ou en Bluetooth.|TBBR VX turns the M-VAVE BlackBox into a vocal processor: autotune, two-voice harmonizer, doubler, de-esser, compressor, echoes and reverbs, 20 factory vocal sounds. Same editor as TBBR, on Windows PC and Android, over USB or Bluetooth."></p>
       <div class="download">
         <a class="dl-card primary" href="https://github.com/mystery2312/tbbr-vx/releases/latest/download/BlackBox_TBBR_App.exe">
           <span class="dl-ico"><svg class="ic"><use href="#i-down"/></svg></span>
@@ -368,14 +368,14 @@ main > .note { margin: 0 0 8px; }
   </section>
 
   <section id="presets">
-    <h2 data-t="12 sons vocaux d'usine|12 factory vocal sounds"></h2>
+    <h2 id="presetTitle" data-t="Sons vocaux d'usine|Factory vocal sounds"></h2>
     <p class="sub" data-t="Chaque son a quatre scènes prêtes : Verse (couplet), Chorus (refrain, doubleur ou harmonies en plus), Dry (voix seule traitée) et Lead (plus d'écho et de réverbe). Harmonies et autotune sont réglés en Do majeur : change la tonalité dans le bloc.|Each sound has four ready scenes: Verse, Chorus (adds doubler or harmonies), Dry (processed voice only) and Lead (more echo and reverb). Harmonies and autotune are set to C major: change the key in the block."></p>
     <div class="fx-list" id="presetList"></div>
   </section>
 
   <section id="effects">
     <h2 id="fxTitle" data-t="Tous les blocs, dans la pédale|Every block, inside the pedal"></h2>
-    <p class="sub" data-t="Les blocs vocaux sont en surbrillance ; les blocs de TBBR (drives, amplis, baffles) restent disponibles pour salir une voix ou jouer de la guitare.|Vocal blocks are highlighted; TBBR blocks (drives, amps, cabs) remain available to dirty up a voice or play guitar."></p>
+    <p class="sub" data-t="Uniquement des effets pour la voix : pas d'amplis, de distorsions ni de baffles de guitare. Les blocs spécifiques à la voix sont en surbrillance.|Voice effects only: no guitar amps, distortions or cabinets. Voice-specific blocks are highlighted."></p>
     <div class="fx-list" id="fxList"></div>
   </section>
 
@@ -446,7 +446,7 @@ main > .note { margin: 0 0 8px; }
       <div class="card"><svg class="step-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warn"/></svg><h3 data-t="Vérifie la version|Check the version"></h3><p data-h="L'installation part du firmware officiel <b>V19</b> ou d'une pédale déjà en TBBR. Pour une version M-VAVE plus récente (022, 023…), installe d'abord la V19 avec M-UPGRADE : <a href='doc.html#v19'>procédure</a>.|Installation starts from the official <b>V19</b> firmware or a pedal already running TBBR. For a newer M-VAVE version (022, 023…), first install V19 with M-UPGRADE: <a href='doc.html#v19'>how to</a>."></p></div>
       <div class="card"><svg class="step-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg><h3 data-t="Télécharge l'app TBBR VX|Download the TBBR VX app"></h3><p data-h="<a href='https://github.com/mystery2312/tbbr-vx/releases/latest/download/BlackBox_TBBR_App.exe'>L'app de bureau</a> : un seul fichier, rien à installer. Ferme M-UPGRADE et l'app TBBR si elles sont ouvertes.|<a href='https://github.com/mystery2312/tbbr-vx/releases/latest/download/BlackBox_TBBR_App.exe'>The desktop app</a>: a single file, nothing to install. Close M-UPGRADE and the TBBR app if they are open."></p></div>
       <div class="card"><svg class="step-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-save"/></svg><h3 data-t="Sauvegarde ta pédale|Back up your pedal"></h3><p data-t="Branche la pédale en USB (sans hub), puis Appareil → Ouvrir l'installateur → Sauvegarder. C'est ce qui permet de tout restaurer.|Connect the pedal by USB (no hub), then Device → Open the installer → Back up. This is what lets you restore everything."></p></div>
-      <div class="card"><svg class="step-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"/></svg><h3 data-t="Installe TBBR VX|Install TBBR VX"></h3><p data-t="Clique sur Installer : chaque secteur est relu, le bootloader n'est jamais touché. Venant de TBBR, tes presets sont conservés : une réinitialisation usine charge les 12 sons vocaux.|Click Install: every sector is read back, the bootloader is never touched. Coming from TBBR, your presets are kept: a factory reset loads the 12 vocal sounds."></p></div>
+      <div class="card"><svg class="step-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"/></svg><h3 data-t="Installe TBBR VX|Install TBBR VX"></h3><p data-t="Clique sur Installer : chaque secteur est relu, le bootloader n'est jamais touché. Au premier démarrage, la pédale remplace les presets guitare par les 20 sons vocaux (ta sauvegarde garde les anciens).|Click Install: every sector is read back, the bootloader is never touched. On first boot, the pedal replaces the guitar presets with the 20 vocal sounds (your backup keeps the old ones)."></p></div>
     </div>
     <div class="note"><svg class="ic"><use href="#i-warn"/></svg><span data-h="Projet expérimental en bêta, à tes risques et périls. Garde ta sauvegarde : elle permet de tout restaurer. Procédure complète et dépannage : <a href='doc.html'>documentation</a>.|Experimental beta project, at your own risk. Keep your backup: it lets you restore everything. Full procedure and troubleshooting: <a href='doc.html'>documentation</a>."></span></div>
   </section>
@@ -455,7 +455,7 @@ main > .note { margin: 0 0 8px; }
     <h2 data-t="Questions fréquentes|Frequently asked questions"></h2>
     <p class="sub" data-h="Les réponses courtes ; la documentation complète est dans <a href='doc.html'>doc.html</a>.|Short answers; the full documentation is in <a href='doc.html'>doc.html</a>."></p>
     <details class="faq"><summary data-t="Puis-je brancher mon micro directement ?|Can I plug my microphone in directly?"></summary><p data-t="Non. L'entrée de la BlackBox est une entrée guitare à gain fixe : un micro y serait beaucoup trop faible et bruyant. Passe par un préampli micro ou une table qui sort au niveau ligne.|No. The BlackBox input is a fixed-gain guitar input: a microphone would be far too quiet and noisy. Use a mic preamp or a mixer with a line-level output."></p></details>
-    <details class="faq"><summary data-t="Puis-je repasser de TBBR VX à TBBR (guitare) ?|Can I switch back from TBBR VX to TBBR (guitar)?"></summary><p data-t="Oui. Les deux firmwares utilisent la même organisation de la mémoire : installe le paquet TBBR avec l'installateur, presets et IR restent dans la pédale.|Yes. Both firmwares use the same memory layout: install the TBBR package with the installer, presets and IRs stay in the pedal."></p></details>
+    <details class="faq"><summary data-t="Puis-je repasser de TBBR VX à TBBR (guitare) ?|Can I switch back from TBBR VX to TBBR (guitar)?"></summary><p data-t="Oui : installe le paquet TBBR avec l'installateur, ou restaure ta sauvegarde complète pour retrouver tes presets guitare, IR et captures NAM.|Yes: install the TBBR package with the installer, or restore your full backup to get your guitar presets, IRs and NAM captures back."></p></details>
     <details class="faq"><summary data-t="Comment changer la tonalité de l'autotune ou des harmonies ?|How do I change the autotune or harmony key?"></summary><p data-t="Dans le bloc Autotune ou Harmonizer : paramètres Tonalité et Gamme. Ils sont enregistrés dans le preset, un preset par chanson par exemple.|In the Autotune or Harmonizer block: Key and Scale parameters. They are saved in the preset, for example one preset per song."></p></details>
     <details class="faq"><summary data-t="Y a-t-il de la latence ?|Is there latency?"></summary><p data-t="La pédale traite le son par blocs de 128 échantillons (quelques millisecondes). Les voix décalées de l'harmoniseur ajoutent le temps d'une fenêtre d'analyse, de l'ordre de 20 ms, comme sur les processeurs vocaux du commerce ; la voix principale n'est pas retardée.|The pedal processes sound in 128-sample blocks (a few milliseconds). The harmonizer's shifted voices add the length of one analysis window, around 20 ms, as on commercial vocal processors; the main voice is not delayed."></p></details>
     <details class="faq"><summary data-t="TBBR VX modifie-t-il le bootloader ?|Does TBBR VX modify the bootloader?"></summary><p data-t="Non. Comme TBBR, il ne remplace que la zone application, et chaque secteur est relu après écriture.|No. Like TBBR, it only replaces the application area, and every sector is read back after writing."></p></details>
@@ -465,6 +465,7 @@ main > .note { margin: 0 0 8px; }
   <section id="changelog">
     <h2 data-t="Journal des versions|Changelog"></h2>
     <ul class="changelog">
+      <li><b>0.3.0</b><span data-t="Effets guitare supprimés (distorsions, amplis, NAM, baffles et IR) et import d'IR / NAM retiré de l'app ; 20 sons vocaux d'usine (naturels, harmonies, autotune, échos, couleurs, parole) ; au premier démarrage, les presets guitare sont remplacés par la banque vocale ; touches AMP = VOX et CAB = EQ.|Guitar effects removed (distortions, amps, NAM, cabs and IRs) and IR / NAM import removed from the app; 20 factory vocal sounds (natural, harmonies, autotune, echoes, colors, speech); on first boot, guitar presets are replaced by the vocal bank; AMP key = VOX and CAB key = EQ."></span></li>
       <li><b>0.2.0</b><span data-t="Bêta : passage sur la base TBBR fw7 (Bluetooth LE, app et pédalier BLE-MIDI en même temps, 48 presets, 24 IR), logo et écran de démarrage TBBR VX, app Android distincte de TBBR.|Beta: moved to the TBBR fw7 base (Bluetooth LE, app and BLE-MIDI footswitch at the same time, 48 presets, 24 IRs), TBBR VX logo and boot screen, Android app separate from TBBR."></span></li>
       <li><b>0.1.0</b><span data-t="Moteur vocal : autotune, harmoniseur deux voix, doubleur, de-esser ; 12 sons vocaux d'usine.|Vocal engine: autotune, two-voice harmonizer, doubler, de-esser; 12 factory vocal sounds."></span></li>
     </ul>
@@ -510,29 +511,30 @@ function renderFx() {
   const box = document.getElementById('fxList');
   if (!box || typeof MODELS === 'undefined') return;
   const cats = Object.keys(CATS).filter(c => c !== 'util');
+  const shown = MODELS.filter(m => !m.hidden);
   box.innerHTML = cats.map(c => {
-    const list = MODELS.filter(m => m.cat === c);
+    const list = shown.filter(m => m.cat === c);
     if (!list.length) return '';
     const name = lang === 'en' ? (FX_CAT_EN[c] || CATS[c].name) : CATS[c].name;
     const color = CATS[c].color || '#19d3ff';
     return `<div class="fx-row" style="--c:${color}"><h3><i></i>${esc(name)}<span>${list.length}</span></h3><div class="fx-chips">${list.map(m => `<span class="fx-chip${VOCAL.includes(m.id) ? ' vx' : ''}">${esc(m.name)}</span>`).join('')}</div></div>`;
   }).join('');
-  const n = MODELS.filter(m => cats.includes(m.cat)).length;
+  const n = shown.filter(m => cats.includes(m.cat)).length;
   document.getElementById('fxTitle').textContent = lang === 'en' ? `${n} blocks, all inside the pedal` : `${n} blocs, tous dans la pédale`;
 }
-/* 12 sons d'usine (data.js : factoryPresets), avec leur chaîne principale */
-const PRESETS_VX = [
-  ['Studio Vocal', '#3aa0ff', 'Plate', 'Plaque'], ['Slapback 50s', '#f5d90a', 'Tape Echo · Spring', 'Écho à bande · Ressort'],
-  ['Ballad Hall', '#b06cff', 'Delay · Hall', 'Délai · Hall'], ['Doubled Rock', '#ff4d4d', 'Doubler · Room', 'Doubleur · Salle'],
-  ['Harmony 3rd', '#3ddc84', 'Harmonizer 3rd · Delay · Plate', 'Harmonie tierce · Délai · Plaque'], ['Harmony Choir', '#2fd6c5', 'Harmonizer 3rd + 5th · Hall', 'Harmonie tierce + quinte · Hall'],
-  ['Pop Autotune', '#ff5fb0', 'Autotune major · Delay · Plate', 'Autotune majeur · Délai · Plaque'], ['Robot Tune', '#9aa3ad', 'Instant autotune · Chorus · Room', 'Autotune immédiat · Chorus · Salle'],
-  ['Ambient Echo', '#ff9f1a', 'Analog Delay · Shimmer', 'Délai analogique · Shimmer'], ['Telephone', '#c98a55', 'Narrow-band EQ · Room', 'EQ bande étroite · Salle'],
-  ['Octave Down', '#6b7cff', 'Pitch −12 · Hall', 'Pitch −12 · Hall'], ['Gospel 3rd Below', '#e8c547', 'Harmonizer 3rd below · Plate', 'Harmonie tierce dessous · Plaque'],
-];
+/* sons d'usine : lus dans le catalogue (sim/js/data.js : factoryPresets), chaîne complète */
+const BANK = typeof factoryPresets === 'function' ? factoryPresets().filter(p => p.name !== 'Init') : [];
+const BASE_IDS = ['gate', 'lowcut', 'comp', 'squash', 'deess'];
 function renderPresets() {
   const box = document.getElementById('presetList');
-  box.innerHTML = PRESETS_VX.map(([n, c, en, fr], i) =>
-    `<div class="fx-row" style="--c:${c}"><h3><i></i>${esc(n)}<span>${String(i + 1).padStart(2, '0')}</span></h3><div class="fx-chips"><span class="fx-chip">Low Cut · Comp${i === 7 || i === 9 ? '' : ' · De-Esser'}</span><span class="fx-chip vx">${esc(lang === 'en' ? en : fr)}</span></div></div>`).join('');
+  box.innerHTML = BANK.map((p, i) => {
+    const ids = p.lanes.flat().filter(Boolean).map(b => b.model), base = ids.filter(m => BASE_IDS.includes(m)), fx = ids.filter(m => !BASE_IDS.includes(m));
+    const nm = m => esc(MODEL[m].name);
+    return `<div class="fx-row" style="--c:${p.color}"><h3><i></i>${esc(p.name)}<span>${String(i + 1).padStart(2, '0')}</span></h3><div class="fx-chips">` +
+      (base.length ? `<span class="fx-chip">${base.map(nm).join(' · ')}</span>` : '') + (fx.length ? `<span class="fx-chip vx">${fx.map(nm).join(' · ')}</span>` : '') + '</div></div>';
+  }).join('');
+  const n = BANK.length;
+  document.getElementById('presetTitle').textContent = lang === 'en' ? `${n} factory vocal sounds` : `${n} sons vocaux d'usine`;
 }
 const META = {
   en: { title: 'TBBR VX — vocal firmware for the BlackBox', desc: 'Open vocal firmware for the M-VAVE BlackBox: autotune, two-voice harmonizer, doubler, de-esser, echoes and reverbs, editor and installer.' },

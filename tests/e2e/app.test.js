@@ -106,7 +106,7 @@ test('grille : parallèle seulement en face d\'un bloc de A (pas de + ni de dép
     const r = await app.run(() => {
       setView('grid');
       for (let l = 1; l >= 0; l--) for (let c = 0; c < COLS; c++) removeBlock(l, c);
-      addBlock(0, 0, 'gate'); addBlock(0, 1, 'brit');
+      addBlock(0, 0, 'gate'); addBlock(0, 1, 'comp');
       const out = {};
       out.orphanAdd = addBlock(1, 2, 'chorus');                          /* rien en face : refusé */
       out.offSlot = document.querySelector('#chain .slot[data-lane="1"][data-col="2"]').className;
@@ -131,35 +131,27 @@ test('grille : parallèle seulement en face d\'un bloc de A (pas de + ni de dép
   } finally { await app.close(); await pedal.close(); }
 });
 
-async function makeAssetPreset(app) {
+async function makeVocalPreset(app) {
   return app.run(async () => {
-    const w = Float32Array.from({ length: 1871 }, (_, i) => Math.sin(i * 0.37) * 0.1);
-    const id = uid();
-    await idb.put(id, { cfg: new Uint8Array(0), weights: w });
-    S.nams[2] = { name: 'E2E Capture', file: 'e2e.nam', arch: 'WaveNet', a2: true, sr: 48000, nWeights: 1871, bytes: w.length * 4, meta: {}, added: Date.now(), onDevice: false, id };
-    const ir = Float32Array.from({ length: 2048 }, (_, i) => Math.exp(-i / 180) * Math.cos(i * 0.31) * 0.9);
-    S.irs[4] = { name: 'E2E IR', user: true, rate: 48000, len: 2048, srcLen: 2048, srcRate: 48000, data: f2b(ir) };
-    U.irCache.delete(4);
     const p = initPreset();
-    p.name = 'E2E Assets';
+    p.name = 'E2E Vocal';
     p.lanes[0] = [null, null, null, null, null, null, null, null];
-    const bn = { uid: uid(), model: 'nam' }, bi = { uid: uid(), model: 'ir' };
-    p.lanes[0][1] = bn; p.lanes[0][2] = bi;
-    p.scenes.forEach(s => { s.state = { [bn.uid]: { on: true, p: { ...defaultParams('nam'), slot: 2 } }, [bi.uid]: { on: true, p: { ...defaultParams('ir'), slot: 4 } } }; });
+    const bh = { uid: uid(), model: 'harm' }, bp = { uid: uid(), model: 'plate' };
+    p.lanes[0][1] = bh; p.lanes[0][2] = bp;
+    p.scenes.forEach(s => { s.state = { [bh.uid]: { on: true, p: { ...defaultParams('harm'), key: 4, iv: 1 } }, [bp.uid]: { on: true, p: defaultParams('plate') } }; });
     replacePreset(p);
     persist();
     return S.cur;
   });
 }
 
-test('export d\'un preset avec NAM + IR, puis import sur une autre installation : slots remappés et envoyés à la pédale', async () => {
-  /* 1) installation A : construit le preset, l'exporte */
+/* TBBR VX : plus de NAM ni d'IR ; le fichier d'export garde le format tbbr-preset v2 */
+test('export d\'un preset vocal, puis import sur une autre installation : la pédale joue le preset importé', async () => {
   const pedalA = new Pedal(), appA = await openApp(browser, srv.url, pedalA);
   let file;
   try {
     await connectUsb(appA);
-    await makeAssetPreset(appA);
-    /* le fichier produit par l'app est intercepté à la sortie de download() (même contenu que le fichier téléchargé) */
+    await makeVocalPreset(appA);
     const out = await appA.run(async () => {
       let got = null;
       const real = download;
@@ -175,51 +167,21 @@ test('export d\'un preset avec NAM + IR, puis import sur une autre installation 
   } finally { await appA.close(); await pedalA.close(); }
   const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.equal(doc.format, 'tbbr-preset'); assert.equal(doc.version, 2);
-  assert.ok(doc.assets.nam['2'] && doc.assets.nam['2'].weights, 'capture NAM absente du fichier');
-  assert.ok(doc.assets.ir['4'] && doc.assets.ir['4'].data, 'IR absente du fichier');
 
-  /* 2) installation B : pédale dont les slots NAM 2 et IR 4 sont déjà pris par autre chose */
-  const pedalB = new Pedal();
-  const occupy = async () => {
-    await pedalB.info();
-    assert.equal(await pedalB.cmd(CMD.IR_BEGIN, { slot: 4, name: 'Autre IR', len: 2048, rate: 48000 }), true);
-    for (let k = 0; k < 9; k++) pedalB.send(CMD.IR_CHUNK, Buffer.concat([Buffer.from([4, k, 0]), Buffer.alloc(Math.min(480, 4096 - k * 480), 0x11)]));
-    assert.equal(await pedalB.cmd(CMD.IR_END, [4]), true);
-    const blob = Buffer.alloc(7484, 0x22), crc = require('node:zlib').crc32(blob) >>> 0;
-    assert.equal(await pedalB.cmd(CMD.NAM_BEGIN, { slot: 2, name: 'Autre NAM', a2: true, sr: 48000, nWeights: 1871, size: 7484, crc }), true);
-    for (let i = 0, k = 0; i < blob.length; i += 480, k++) pedalB.send(CMD.NAM_CHUNK, Buffer.concat([Buffer.from([2, k, 0]), blob.subarray(i, i + 480)]));
-    const e = Buffer.alloc(5); e[0] = 2; e.writeUInt32LE(crc, 1);
-    assert.equal(await pedalB.cmd(CMD.NAM_END, e), true);
-    pedalB.clear();
-  };
-  await occupy();
-  const appB = await openApp(browser, srv.url, pedalB);
+  const pedalB = new Pedal(), appB = await openApp(browser, srv.url, pedalB);
   try {
     await connectUsb(appB);
     const fc = appB.page.waitForEvent('filechooser');
     const done = appB.run(() => presetAction('import'));
     await (await fc).setFiles(file);
-    await confirmModal(appB.page, 'primary');                         /* « Importer « E2E Assets » ? » */
+    await confirmModal(appB.page, 'primary');                         /* « Importer « E2E Vocal » ? » */
     await done;
-    await appB.wait(() => P().name === 'E2E Assets', null, { timeout: 15000 });
+    await appB.wait(() => P().name === 'E2E Vocal', null, { timeout: 15000 });
     await appB.page.waitForTimeout(500);
-    const st = await appB.run(() => {
-      const b = blocks(), n = b.find(x => x.b.model === 'nam'), i = b.find(x => x.b.model === 'ir');
-      return { nam: P().scenes.map(s => s.state[n.b.uid].p.slot), ir: P().scenes.map(s => s.state[i.b.uid].p.slot), pedalNam: U.pedalNam, pedalIr: U.pedalIr };
-    });
-    const ns = st.nam[0], is = st.ir[0];
-    assert.ok(st.nam.every(v => v === ns) && st.ir.every(v => v === is), 'remappage différent selon les scènes');
-    assert.notEqual(ns, 2, 'NAM importée par-dessus le slot occupé'); assert.notEqual(is, 4, 'IR importée par-dessus le slot occupé');
-    const l = await list(pedalB);
-    assert.equal(l.nam[2], 'Autre NAM', 'capture existante de la pédale écrasée');
-    assert.equal(l.ir[4], 'Autre IR', 'IR existante de la pédale écrasée');
-    assert.equal(l.nam[ns], 'E2E Capture', 'capture importée absente de la pédale');
-    assert.equal(l.ir[is], 'E2E IR', 'IR importée absente de la pédale');
     const cur = await pedalB.json(CMD.PRESET_GET, [0x7F], CMD.PRESET_GET, 0x7F);
-    assert.ok(cur.lanes[0].includes('nam') && cur.lanes[0].includes('ir'), 'la pédale ne joue pas le preset importé');
+    assert.ok(cur.lanes[0].includes('harm') && cur.lanes[0].includes('plate'), 'la pédale ne joue pas le preset importé');
     const row = m => cur.scenes[0].b.find(r => cur.lanes[r[0]][r[1]] === m);
-    assert.equal(row('nam')[3], ns, 'la pédale joue la NAM du mauvais slot');
-    assert.equal(row('ir')[3], is, 'la pédale joue l\'IR du mauvais slot');
+    assert.equal(row('harm')[3], 4, 'tonalité de l\'harmoniseur perdue');
     noErrors(appB);
   } finally { await appB.close(); await pedalB.close(); }
 });

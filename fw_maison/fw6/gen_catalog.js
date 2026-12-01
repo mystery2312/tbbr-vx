@@ -17,6 +17,14 @@ catIds.forEach((c, i) => L.push(`#define CAT_${cid(c)} ${i}`));
 MODELS.forEach((m, i) => { L.push(`#define M_${cid(m.id)} ${i}`); maxP = Math.max(maxP, m.params.length); });
 L.push(`#define M_COUNT ${MODELS.length}`, `#define MAX_PARAMS ${maxP}`);
 MODELS.forEach(m => m.params.forEach((p, j) => L.push(`#define P_${cid(m.id)}_${cid(p.id)} ${j}`)));
+/* TBBR VX : modèles guitare supprimés du catalogue. Le moteur (commun à TBBR) les cite encore : numéros négatifs, jamais
+   atteints (aucun preset ni aucune commande ne peut les choisir), et leurs index de paramètres. */
+const VX_LEGACY = {"boost":["gain","tone"],"green":["drv","tone","lvl"],"od1":["drv","lvl"],"sd1":["drv","tone","lvl"],"bd2":["gain","tone","lvl"],"gold":["gain","treb","out"],"grit":["dist","filt","vol"],"muff":["sus","tone","vol"],"fuzz":["fuzz","vol","germ"],"metal":["dist","low","mid","mfq","high","lvl"],"usclean":["gain","bass","mid","treb","pres","mast","bright"],"chime":["gain","bass","mid","treb","pres","mast","ch"],"brit":["gain","bass","mid","treb","pres","mast"],"plexi":["gain","bass","mid","treb","pres","mast","jump"],"rect":["gain","bass","mid","treb","pres","mast","mode","rect"],"lead51":["gain","bass","mid","treb","pres","mast","res"],"nam":["slot","in","out","bass","mid","treb","norm"],"bassamp":["gain","bass","lmid","hmid","treb","mast","ultra"],"ir":["slot","lc","hc","mix","lvl"],"cab412":["mic","pos","dist","lc","hc"],"cab212":["mic","pos","dist","lc","hc"],"vibe":["speed","int","mode"],"octave":["o1","o2","up","dry"]};
+Object.keys(VX_LEGACY).forEach((id, i) => {
+  if (MODELS.some(m => m.id === id)) throw new Error('modèle encore au catalogue : ' + id);
+  L.push(`#define M_${cid(id)} (-${i + 2})`);
+  VX_LEGACY[id].forEach((p, j) => L.push(`#define P_${cid(id)}_${cid(p)} ${j}`));
+});
 L.push('struct model_def { const char *id; unsigned char cat; unsigned char nparams; unsigned char dsp; float def[MAX_PARAMS]; };');
 L.push('static const struct model_def MODEL_DEFS[M_COUNT] = {');
 MODELS.forEach(m => {
@@ -25,6 +33,8 @@ MODELS.forEach(m => {
   L.push(`  { "${m.id}", CAT_${cid(m.cat)}, ${m.params.length}, ${m.dsp}, { ${defs.map(v => (Number.isInteger(v) ? v + '.0f' : v + 'f')).join(', ')} } },`);
 });
 L.push('};');
+/* TBBR VX : blocs masqués (data.js VX_HIDDEN) : jamais proposés à l'ajout sur la pédale */
+L.push(`static const unsigned char MODEL_HIDDEN[M_COUNT] = { ${MODELS.map(m => (m.hidden ? 1 : 0)).join(', ')} };`);
 /* métadonnées pour l'écran (page de bloc, ecran.js) : noms, unités, bornes, pas, type, options */
 const cstr = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 const ptype = p => p.type === 'select' ? 1 : p.type === 'bool' ? 2 : p.type === 'ir' ? 3 : p.type === 'nam' ? 4 : 0;

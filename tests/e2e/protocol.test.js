@@ -53,7 +53,7 @@ test('INFO : version, catalogue et coûts DSP identiques à data.js', () => with
   for (const id of appIds) assert.ok(info.models.includes(id), 'modèle de l\'app absent du firmware : ' + id);
   const diff = info.models.map((id, i) => [id, info.dsp[i], A.MODEL[id].dsp]).filter(([, a, b]) => a !== b);
   assert.deepEqual(diff, [], 'coûts DSP firmware != data.js');
-  if (typeof info.namCpu === 'number' && typeof A.MODEL.nam.cpu2 === 'number') assert.equal(info.namCpu, A.MODEL.nam.cpu2);
+  if (typeof info.namCpu === 'number' && A.MODEL.nam && typeof A.MODEL.nam.cpu2 === 'number')   /* TBBR VX : pas de NAM */ assert.equal(info.namCpu, A.MODEL.nam.cpu2);
 }));
 
 /* --- premier démarrage : banque d'usine installée, lisible et identique aux presets d'usine de l'app --- */
@@ -128,7 +128,7 @@ test('budget DSP : BLOCK_SET au-delà de 115 % refusé, preset trop lourd refus�
   assert.equal(await p.cmd(CMD.PRESET_SET, c), true);
   const before = await cur(p);
   const heavy = JSON.parse(JSON.stringify(c));
-  heavy.lanes = [['rect', 'rect', 'rect', 'rect', 'rect', null, null, null], [null, null, null, null, null, null, null, null]];
+  heavy.lanes = [['harm', 'harm', 'harm', 'harm', 'harm', null, null, null], [null, null, null, null, null, null, null, null]];
   heavy.scenes = heavy.scenes.map(s => ({ n: s.n, b: [0, 1, 2, 3, 4].map(col => [0, col, 1]) }));
   assert.equal(await p.cmd(CMD.PRESET_SET, heavy), false, 'preset 5 x Rectifier accepté');
   assert.deepEqual((await cur(p)).lanes, before.lanes, 'le preset courant a changé après un refus');
@@ -138,8 +138,8 @@ test('budget DSP : BLOCK_SET au-delà de 115 % refusé, preset trop lourd refus�
   for (let col = 0; col < A.COLS && !refused; col++) {
     const lane = !before.lanes[0][col] ? 0 : !before.lanes[1][col] ? 1 : -1;   /* B seulement en face d'un bloc de A */
     if (lane < 0) continue;
-    const ok = await p.cmd(CMD.BLOCK_SET, { lane, col, model: 'rect' });
-    if (ok) { total += cost('rect'); assert.ok(total <= 115, 'total accepté ' + total + ' %'); } else refused = true;
+    const ok = await p.cmd(CMD.BLOCK_SET, { lane, col, model: 'harm' });
+    if (ok) { total += cost('harm'); assert.ok(total <= 115, 'total accepté ' + total + ' %'); } else refused = true;
   }
   assert.ok(refused, 'aucun refus alors que le budget est dépassé');
 }));
@@ -147,7 +147,7 @@ test('budget DSP : BLOCK_SET au-delà de 115 % refusé, preset trop lourd refus�
 /* --- section parallèle : seulement en face d'un bloc de A --- */
 test('parallèle : B refusé sans bloc en face ; bloc de A supprimé ou ancien preset → le bloc de B remonte dans A', () => withPedal(async p => {
   const c = A.compactPreset(A.factoryPresets()[0], 0);
-  c.lanes = [['gate', 'brit', null, 'dly', null, null, null, null], [null, null, null, null, null, null, null, null]];
+  c.lanes = [['gate', 'comp', null, 'dly', null, null, null, null], [null, null, null, null, null, null, null, null]];
   c.scenes = c.scenes.map(s => ({ n: s.n, b: [] }));
   assert.equal(await p.cmd(CMD.PRESET_SET, c), true);
   assert.equal(await p.cmd(CMD.BLOCK_SET, { lane: 1, col: 2, model: 'chorus' }), false, 'B accepté en face d\'une case vide');

@@ -20,7 +20,7 @@ if (EMBED) { document.documentElement.classList.add('embed'); document.body.clas
 const scr = $('#scr');
 scr.setAttribute('viewBox', `0 0 ${W} ${H}`);
 const BC = 'BroadcastChannel' in window ? new BroadcastChannel('tbbr') : null;
-const KEY_CATS = { FX: ['dyn', 'drive', 'pitch', 'eq'], AMP: ['amp'], MOD: ['mod'], DLY: ['delay'], REV: ['reverb'], CAB: ['cab'] };
+const KEY_CATS = { FX: ['dyn'], AMP: ['pitch'], MOD: ['mod'], DLY: ['delay'], REV: ['reverb'], CAB: ['eq'] };   /* TBBR VX : AMP = VOX, CAB = EQ */
 
 let S = null, info = { battery: 86 }, lastCur = null, overlay = null, tuner = null, linked = false;
 const ui = { view: 'home', cursor: null, uid: null, key: null, pidx: 0, editing: false, menu: 0, addKey: null, prevUid: null, prevKey: null, prevWasBlock: false };
@@ -155,7 +155,7 @@ function openBlock(uid, key) {
   ui.view = 'block'; ui.uid = uid; ui.key = key; ui.pidx = 0; ui.editing = false;
 }
 const keyOfCat = cat => Object.keys(KEY_CATS).find(k => KEY_CATS[k].includes(cat)) || 'FX';
-const keyModels = k => MODELS.filter(m => m.cat !== 'util' && KEY_CATS[k] && KEY_CATS[k].includes(m.cat));
+const keyModels = k => MODELS.filter(m => m.cat !== 'util' && !m.hidden && KEY_CATS[k] && KEY_CATS[k].includes(m.cat));
 
 /* même règle que le firmware : après le dernier bloc de A, sinon un trou de A, sinon B */
 function firstFree(p) {

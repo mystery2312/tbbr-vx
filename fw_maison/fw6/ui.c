@@ -49,12 +49,12 @@ static struct {
 static int key_has_cat(int key, int cat)
 {
     switch (key) {
-    case 1: return cat == CAT_DYN || cat == CAT_DRIVE || cat == CAT_PITCH || cat == CAT_EQ;   /* Utilitaire masqué */
-    case 2: return cat == CAT_AMP;
+    case 1: return cat == CAT_DYN;                               /* TBBR VX : FX = dynamique (Utilitaire masqué) */
+    case 2: return cat == CAT_PITCH;                             /* TBBR VX : touche AMP = VOX (autotune, harmoniseur, pitch) */
     case 3: return cat == CAT_MOD;
     case 4: return cat == CAT_DELAY;
     case 5: return cat == CAT_REVERB;
-    case 6: return cat == CAT_CAB;
+    case 6: return cat == CAT_EQ;                                /* TBBR VX : touche CAB = EQ */
     }
     return 0;
 }
@@ -327,7 +327,7 @@ static void block_page(void)
 static void go_home(void);
 static int key_model_count(int k);
 static int key_model_at(int k, int idx);
-static const char *const KEY_NAMES[7] = { "HOME", "FX", "AMP", "MOD", "DLY", "REV", "CAB" };
+static const char *const KEY_NAMES[7] = { "HOME", "FX", "VOX", "MOD", "DLY", "REV", "EQ" };   /* TBBR VX */
 
 /* liste plein écran : titre, sous-titre, lignes, valeur à droite (DSP), pied de page */
 static void menu_screen(const char *title, const char *sub, const char *const *items, const int *vals, int n, int sel, u32 rgb, const char *hint)
@@ -618,13 +618,13 @@ static int key_of_cat(int cat) { int k; for (k = 1; k <= 6; k++) if (key_has_cat
 static int key_model_count(int k)
 {
     int m, n = 0;
-    for (m = 0; m < M_COUNT; m++) if (MODEL_DEFS[m].cat != CAT_UTIL && key_has_cat(k, MODEL_DEFS[m].cat)) n++;
+    for (m = 0; m < M_COUNT; m++) if (MODEL_DEFS[m].cat != CAT_UTIL && !MODEL_HIDDEN[m] && key_has_cat(k, MODEL_DEFS[m].cat)) n++;
     return n;
 }
 static int key_model_at(int k, int idx)
 {
     int m, n = 0;
-    for (m = 0; m < M_COUNT; m++) if (MODEL_DEFS[m].cat != CAT_UTIL && key_has_cat(k, MODEL_DEFS[m].cat)) {
+    for (m = 0; m < M_COUNT; m++) if (MODEL_DEFS[m].cat != CAT_UTIL && !MODEL_HIDDEN[m] && key_has_cat(k, MODEL_DEFS[m].cat)) {
         if (n == idx) return m;
         n++;
     }

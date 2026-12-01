@@ -500,7 +500,8 @@ static u32 preset_export(void)
 /* Banque d'usine : chaque preset d'usine écrit par le firmware porte une étiquette dans hdr[3]
    (« FB », version de la banque, numéro) ; une sauvegarde de l'utilisateur l'efface (hdr[3] = 0).
    Quand FACTORY_BANK augmente, les presets d'usine NON modifiés sont remplacés par leur nouvelle version au démarrage. */
-#define FACTORY_BANK 4u                                                 /* 2 = cabs à IR (fw6 0.8) ; 3 = presets revus (fw6 0.18) ; 4 = TBBR VX : banque vocale */
+#define FACTORY_BANK 5u                                                 /* 2 = cabs à IR (fw6 0.8) ; 3 = presets revus (fw6 0.18) ; 4 = TBBR VX ; 5 = VX 20 sons */
+#define META_VX 0x400000u                                               /* bit 22 de pad : banque vocale TBBR VX installée (presets guitare supprimés) */
 #define FB_TAG(k) (0x46420000u | (FACTORY_BANK << 8) | (u32)(k))
 static u32 store_tag;                                                   /* étiquette du prochain preset_store */
 /* écrit l'état réel dans l'emplacement i, sans toucher à la table meta (utilisé aussi au boot) */
@@ -630,7 +631,7 @@ static int factory_wipe(void)
         META->nam[i].valid = 0; META->nam[i].size = 0; META->nam[i].crc = 0; META->nam[i].name[0] = 0;
     }
     META->last_preset = 0;
-    META->pad = META_FS_DEFAULT | 1u | 0x10000u | (FACTORY_BANK << 18);
+    META->pad = META_FS_DEFAULT | 1u | 0x10000u | (FACTORY_BANK << 18) | META_VX;
     proto_set_fs_mode_raw(0);
     fs_cfg_clear();
     tempo_bpm = 120;
@@ -652,6 +653,19 @@ void proto_boot(void)
     in_gate_apply();
     if (fs_mode_boot >= 0) proto_set_fs_mode_raw(fs_mode_boot);
     if (fs_mode_migrate) { meta_save(); fs_mode_migrate = 0; }
+    /* TBBR VX, premier démarrage (pédale venant de TBBR, du firmware M-VAVE ou vierge) : presets guitare, IR et captures NAM
+       supprimés, banque vocale installée. Réglages globaux (mode, Bluetooth, gate d'entrée) conservés. L'installateur a fait
+       une sauvegarde complète de la pédale juste avant. */
+    if (!(META->pad & META_VX)) {
+        int i, k, ok = 1;
+        for (i = 0; i < PRESETS_N; i++) { if (storage_erase(preset_addr(i))) ok = 0; wdt_clear(); }
+        for (i = 0; i < CAT_IR_SLOTS; i++) { META->ir[i].valid = 0; META->ir[i].len = 0; META->ir[i].name[0] = 0; }
+        for (i = 0; i < CAT_NAM_SLOTS; i++) { META->nam[i].valid = 0; META->nam[i].size = 0; META->nam[i].crc = 0; META->nam[i].name[0] = 0; }
+        for (k = 0; k < FACTORY_PRESET_COUNT && k < PRESETS_N; k++) { if (factory_store(k, k) != 0) ok = 0; wdt_clear(); }
+        META->last_preset = 0;
+        if (ok) META->pad = (META->pad & ~(15u << 18)) | 0x10000u | (FACTORY_BANK << 18) | META_VX;
+        meta_save();
+    }
     /* première mise à jour vers ce firmware : remplit les emplacements VIDES avec la banque stock,
        sans jamais écraser un preset déjà sauvé par l'utilisateur (une seule fois, bit 16 de pad). */
     if (!(META->pad & 0x10000u)) {

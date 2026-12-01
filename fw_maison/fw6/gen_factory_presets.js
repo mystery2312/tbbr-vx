@@ -11,7 +11,7 @@ const ctx = { Date, Math, JSON };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(dataPath, 'utf8') + '\n;this.__o={factoryPresets,MODEL,COLS,PRESETS};', ctx);
 const { factoryPresets, MODEL, COLS } = ctx.__o;
-const STOCK = 12;                                                  // TBBR VX : 12 sons vocaux
+const STOCK = factoryPresets().findIndex(p => p.name === 'Init');   // TBBR VX : tous les sons vocaux de la banque
 
 function islands(p) {
   const out = [];
@@ -53,6 +53,7 @@ for (let i = 0; i < STOCK; i++) {
   const p = ps[i];
   if (!p || p.name === 'Init') throw new Error('preset stock manquant à ' + i);
   rows.push(compact(p, i));
+  if (rows[i].length > 0x800 - 16) throw new Error('preset trop long pour un emplacement de 2 Ko : ' + p.name + ' (' + rows[i].length + ' o)');
 }
 
 function cstr(s) {
