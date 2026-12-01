@@ -112,7 +112,7 @@ const MODELS = [
 
   { id: 'shift',  cat: 'pitch', name: 'Pitch Shift', dsp: 5, params: [k('semi', 'Demi-tons', 12, -24, 24, 1, 'st'), k('cent', 'Détune', 0, -50, 50, 1, 'ct'), pct('mix', 'Mix', 50)] },
   /* TBBR VX : harmoniseur vocal (suit la note chantée, intervalles dans la gamme) et autotune (vocal.c) */
-  { id: 'harm',   cat: 'pitch', name: 'Harmonizer',  dsp: 28, params: [sel('key', 'Tonalité', NOTE_NAMES), sel('scale', 'Gamme', ['Majeure', 'Mineure', 'Dorien', 'Mixo']), sel('iv', 'Voix 1', HARM_IV), sel('iv2', 'Voix 2', ['Off', ...HARM_IV]), pct('mix', 'Mix', 50)] },
+  { id: 'harm',   cat: 'pitch', name: 'Harmonizer',  dsp: 28, params: [sel('key', 'Tonalité', NOTE_NAMES), sel('scale', 'Gamme', ['Majeure', 'Mineure', 'Dorien', 'Mixo']), sel('iv', 'Voix 1', HARM_IV), sel('iv2', 'Voix 2', ['Off', ...HARM_IV]), pct('mix', 'Mix', 50), pct('human', 'Humain', 40)] },   /* Humain : désaccord, retard et niveau qui varient (vocal.c) */
   { id: 'autotune', cat: 'pitch', name: 'Autotune', dsp: 24, params: [sel('key', 'Tonalité', NOTE_NAMES), sel('scale', 'Gamme', ['Chromatique', 'Majeure', 'Mineure', 'Penta maj', 'Penta min', 'Blues']), ms('speed', 'Vitesse', 20, 0, 400), pct('mix', 'Mix', 100)] },
 
   { id: 'ddl',     cat: 'delay', name: 'Digital Delay', dsp: 5, params: [ms('time', 'Time', 380, 1, 2000), pct('fb', 'Feedback', 30), pct('mix', 'Mix', 25), hz('hc', 'High Cut', 8000, 1000, 20000, 10), sel('sync', 'Sync', SYNC)] },

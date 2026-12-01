@@ -184,8 +184,29 @@ static float midi_of(float f) { return 69 + 12 * log2f(f / 440.0f); }
 
 /* ---------------- états ---------------- */
 struct vx_at { struct pdet pd; struct shv v; float buf[SH_BUF]; u32 wr; int key, note, cand, ncand; u32 mask, seq; float rt, tr, coef, mix, wt; };
-struct vx_hm { struct pdet pd; struct shv v[2]; float buf[SH_BUF]; u32 wr; int key, scale, st[2], on[2], semi[2], seq;
-               float rt[2], tr[2], mix, g2, wt; };
+/* Harmonizer : TD-PSOLA. Des grains de 2 périodes (fenêtre de Hann), centrés sur des repères espacés d'une période de la
+   voix et recalés sur la crête la plus proche, sont reposés à l'espacement de la note cible : la hauteur change, l'enveloppe
+   spectrale (formants, timbre) reste celle de la voix — plus d'effet « chipmunk » vers le haut ni de voix caverneuse vers
+   le bas. Les 2 voix s'ajoutent dans un même anneau de sortie, lu HM_D échantillons plus tard (le temps de poser un grain
+   avant qu'il ne soit lu). Humanisation : pour chaque voix, désaccord (cents), retard (grains pris plus loin dans le passé,
+   sans artefact de hauteur) et niveau qui dérivent lentement et au hasard. */
+#define HM_D 720                                                 /* 15 ms : retard des voix d'harmonie */
+#define HM_PMAX 700                                              /* période max (68,6 Hz) */
+#define HM_PDEF 480                                              /* voix non voisée : grains de 2 x 10 ms */
+#define HM_OB 4096                                               /* anneau de sortie : > 2 x (2 HM_PMAX) + 1 (grains vers le bas) */
+#define HM_NM 24                                                 /* repères d'analyse gardés (retard H + humanisation) */
+#define HM_WT 512                                                /* table de la fenêtre de Hann */
+#define HM_LAGMAX 1100                                           /* retard d'humanisation max (23 ms) */
+struct vx_hm { struct pdet pd; float buf[SH_BUF], ob[HM_OB]; u32 n, am, marks[HM_NM], rng[2]; int nm, pi, key, scale, st[2], on[2], semi[2], seq, hcnt[2];
+               float rt[2], tr[2], sm[2], mix, g2, hum, det[2], dett[2], lag[2], lagt[2], gn[2], gnt[2]; };
+static float hm_hann[HM_WT + 2];
+static void hm_hann_init(void)
+{
+    int i;
+    if (hm_hann[HM_WT / 2] > 0.5f) return;
+    for (i = 0; i <= HM_WT + 1; i++) { float s = sinf(PI_F * (float)i / HM_WT); hm_hann[i] = s * s; }   /* sin² = 0,5 - 0,5 cos */
+}
+static float hm_rand(u32 *r) { *r = *r * 1664525u + 1013904223u; return (float)(*r >> 8) * (1.0f / 16777216.0f); }   /* 0..1 */
 #define DB_BUF 4096
 struct vx_db { float buf[DB_BUF]; u32 wr; float s[2], c[2], cw[2], sw[2], base[2], dep[2], mix, dry; u32 n; };
 struct vx_de { struct bqf lp; float env, thr, att, rel, ratio, floorg; };
@@ -220,7 +241,12 @@ void vx_design(void *mem, int m, const float *p)
     case M_HARM: {
         struct vx_hm *s = (struct vx_hm *)mem;
         int k;
-        if (!s->v[0].w) { pd_init(&s->pd); shv_init(&s->v[0]); shv_init(&s->v[1]); s->rt[0] = s->rt[1] = s->tr[0] = s->tr[1] = 1; s->wt = SH_WDEF; }
+        if (!s->pi) {                                            /* 1re fois (mémoire du bloc à zéro) */
+            pd_init(&s->pd); hm_hann_init();
+            s->rt[0] = s->rt[1] = s->tr[0] = s->tr[1] = 1; s->pi = HM_PDEF; s->am = 0; s->nm = 0;
+            s->sm[0] = s->sm[1] = 0; s->rng[0] = 0x9E3779B9u; s->rng[1] = 0x7F4A7C15u; s->hcnt[0] = 0; s->hcnt[1] = 2400;
+        }
+        s->hum = clampf(p[P_HARM_HUMAN], 0, 100) / 100;
         s->key = (int)p[P_HARM_KEY]; s->scale = (int)clampf(p[P_HARM_SCALE], 0, 3);
         { int a = (int)p[P_HARM_IV]; s->on[0] = 1; s->st[0] = HM_STEPS[a < 0 ? 0 : (a > 7 ? 7 : a)]; }
         { int b = (int)p[P_HARM_IV2]; s->on[1] = b > 0; s->st[1] = HM_STEPS[b < 1 ? 0 : (b > 8 ? 7 : b - 1)]; }
@@ -318,29 +344,83 @@ s32 vx_run(void *mem, int m, s32 xq)
         break; }
     case M_HARM: {
         struct vx_hm *s = (struct vx_hm *)mem;
-        float wet = 0;
-        int k;
+        float wet;
+        int k, P;
+        u32 n;
         pd_feed(&s->pd, x);
         if (s->pd.seq != (u32)s->seq) {
             s->seq = (int)s->pd.seq;
             if (s->pd.f0 > 0) {                                  /* non voisé : on garde les derniers intervalles */
                 float mi = midi_of(s->pd.f0);
+                int pp = (int)(FS / s->pd.f0 + 0.5f);
                 for (k = 0; k < 2; k++) { s->semi[k] = hm_semis(s, mi, s->st[k]); s->tr[k] = powf(2, (float)s->semi[k] / 12); }
-                s->wt = sh_window(s->pd.f0);
+                s->pi = pp < 40 ? 40 : (pp > HM_PMAX ? HM_PMAX : pp);
 #ifdef VX_DEBUG
-                { extern int printf(const char *, ...); printf("f0 %.2f mi %.3f semi %d wt %.1f\n", s->pd.f0, mi, s->semi[0], s->wt); }
+                { extern int printf(const char *, ...); printf("f0 %.2f mi %.3f semi %d P %d\n", s->pd.f0, mi, s->semi[0], s->pi); }
 #endif
+            } else s->pi = HM_PDEF;
+        }
+        n = s->n; P = s->pi;
+        s->buf[n & (SH_BUF - 1)] = x;
+        /* repère d'analyse suivant : une période après le précédent, recalé sur la crête voisine (± P/6), dès que son grain
+           (± P) et la zone de recherche sont entièrement reçus */
+        {
+            int r = P / 6;
+            u32 nx = s->nm ? s->am + (u32)P : n - (u32)(P + r);
+            if ((s32)(n - (nx + (u32)(P + r))) >= 0) {
+                u32 best = nx, t;
+                float bv = -1e9f;
+                if ((s32)(n - nx) > 2 * HM_PMAX + HM_LAGMAX) nx = n - (u32)(P + r);   /* rattrapage (silence, saut de hauteur) */
+                for (t = nx - (u32)r; t != nx + (u32)r + 1; t++) { float v = s->buf[t & (SH_BUF - 1)]; if (v > bv) { bv = v; best = t; } }
+                s->am = best;
+                for (k = HM_NM - 1; k > 0; k--) s->marks[k] = s->marks[k - 1];
+                s->marks[0] = best; if (s->nm < HM_NM) s->nm++;
             }
         }
-        s->buf[s->wr] = x;
+        /* voix : glissé entre notes, humanisation, pose des grains */
         for (k = 0; k < 2; k++) {
+            float ratio, ps, g;
             if (!s->on[k]) continue;
             s->rt[k] = s->tr[k] + (s->rt[k] - s->tr[k]) * 0.9985f;   /* ~15 ms de glissé entre notes */
-            s->v[k].ratio = s->rt[k];
-            wet += shv_run(&s->v[k], s->buf, s->wr, s->wt);
+            if (s->hum > 0) {
+                if (--s->hcnt[k] <= 0) {                         /* nouvelle cible toutes les ~100 ms (voix décalées) */
+                    s->hcnt[k] = 4800;
+                    s->dett[k] = (hm_rand(&s->rng[k]) * 2 - 1) * 14 * s->hum;          /* ± 14 cents à 100 % */
+                    s->lagt[k] = (0.1f + 0.9f * hm_rand(&s->rng[k])) * HM_LAGMAX * s->hum;
+                    s->gnt[k] = (hm_rand(&s->rng[k]) * 2 - 1) * 1.5f * s->hum;           /* ± 1,5 dB */
+                }
+                s->det[k] += (s->dett[k] - s->det[k]) * (1.0f / (0.25f * FS));
+                s->lag[k] += (s->lagt[k] - s->lag[k]) * (1.0f / (0.4f * FS));
+                s->gn[k] += (s->gnt[k] - s->gn[k]) * (1.0f / (0.3f * FS));
+            } else { s->det[k] *= 0.9999f; s->lag[k] *= 0.9999f; s->gn[k] *= 0.9999f; }
+            ratio = s->rt[k] * (1 + s->det[k] * 0.000577623f);    /* 2^(c/1200) ~ 1 + c ln2 / 1200 */
+            ps = (float)P / ratio; if (ps < 20) ps = 20;          /* espacement des grains en sortie = période cible */
+            {
+                /* demi-grain H = une période de la voix (PSOLA classique) : chaque grain porte une période et son enveloppe ;
+                   vers le bas, les grains plus espacés que leur longueur laissent de petits creux, et c'est ce motif qui
+                   donne la période grave (des grains plus longs garderaient la hauteur d'origine). Niveau moyen : ps / H. */
+                int H = P, i, j;
+                s->sm[k] -= 1;
+                /* grain centré sur l'instant de sortie sm (relatif à n) : posé quand son début arrive juste après le point
+                   de lecture (n - HM_D) */
+                while (s->nm && s->sm[k] <= (float)(H - HM_D + 1)) {
+                    int si = (int)(s->sm[k] + (s->sm[k] >= 0 ? 0.5f : -0.5f));
+                    u32 a = s->marks[s->nm - 1], minage = (u32)H + (u32)s->lag[k];
+                    float wp = 0, ws = (float)HM_WT / (float)(2 * H);
+                    for (j = 0; j < s->nm; j++) if (n - s->marks[j] >= minage) { a = s->marks[j]; break; }   /* le plus récent assez vieux */
+                    g = s->g2 * (1 + s->gn[k] * 0.115f) * ps / (float)H;   /* somme des fenêtres = H / ps : niveau compensé */
+                    for (i = -H; i <= H; i++, wp += ws) {
+                        int wi = (int)wp;
+                        float w = hm_hann[wi] + (hm_hann[wi + 1] - hm_hann[wi]) * (wp - (float)wi);
+                        s->ob[(n + (u32)(si + i)) & (HM_OB - 1)] += g * w * s->buf[(a + (u32)i) & (SH_BUF - 1)];
+                    }
+                    s->sm[k] += ps;
+                }
+            }
         }
-        s->wr = (s->wr + 1) & (SH_BUF - 1);
-        y = x * (1 - 0.5f * s->mix) + wet * s->mix * s->g2;
+        wet = s->ob[(n - HM_D) & (HM_OB - 1)]; s->ob[(n - HM_D) & (HM_OB - 1)] = 0;
+        s->n = n + 1;
+        y = x * (1 - 0.5f * s->mix) + wet * s->mix;
         break; }
     case M_DOUBLER: {
         struct vx_db *s = (struct vx_db *)mem;

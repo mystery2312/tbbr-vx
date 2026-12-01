@@ -288,7 +288,7 @@ main > .note { margin: 0 0 8px; }
           <path d="M20 40C50 40 60 26 90 26s40 14 70 14 40-14 70-14 40 14 70 14 30-8 60-8" fill="none" stroke="#b06cff" stroke-width="1.6" class="float2" opacity=".85"/>
           <text x="18" y="16">HARMONY · 3RD + 5TH</text><text x="300" y="16">2 VOICES</text>
         </svg></div>
-        <h3 data-t="Harmoniseur 2 voix|2-voice harmonizer"></h3><p data-t="Suit la note chantée et ajoute une ou deux voix dans la gamme : tierce, quinte, octave, au-dessus ou en dessous. Le timbre reste naturel grâce à des fenêtres calées sur ta voix.|Follows the sung note and adds one or two voices in the scale: third, fifth, octave, above or below. The timbre stays natural thanks to windows locked to your voice."></p>
+        <h3 data-t="Harmoniseur 2 voix|2-voice harmonizer"></h3><p data-t="Suit la note chantée et ajoute une ou deux voix dans la gamme : tierce, quinte, octave, au-dessus ou en dessous. Le timbre de ta voix est conservé (formants), et un réglage Humain fait varier légèrement hauteur, retard et niveau de chaque voix, comme de vrais choristes.|Follows the sung note and adds one or two voices in the scale: third, fifth, octave, above or below. Your voice's timbre is preserved (formants), and a Humanize control slightly varies each voice's pitch, timing and level, like real backing singers."></p>
       </div>
       <div class="card">
         <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
@@ -337,7 +337,7 @@ main > .note { margin: 0 0 8px; }
       <div class="nam-copy">
         <div class="kicker" data-t="Détection de hauteur · dans la pédale|Pitch detection · in the pedal"></div>
         <h2 data-t="Ta voix, juste et accompagnée.|Your voice, in tune and harmonized."></h2>
-        <p class="lead" data-t="Autotune et harmoniseur reposent sur la même analyse : la pédale mesure la note que tu chantes toutes les 10,7 ms (méthode YIN), puis décale la voix avec deux têtes de lecture dont la fenêtre suit ta propre période. Résultat : moins de « gargouillis » que les décaleurs à fenêtre fixe, et une charge de calcul régulière, sans pic.|Autotune and harmonizer share the same analysis: the pedal measures the note you sing every 10.7 ms (YIN method), then shifts the voice with two read heads whose window follows your own period. The result: less “warble” than fixed-window shifters, and a steady CPU load, with no spikes."></p>
+        <p class="lead" data-t="Autotune et harmoniseur reposent sur la même analyse : la pédale mesure la note que tu chantes toutes les 10,7 ms (méthode YIN), puis l'harmoniseur découpe la voix en grains d'une période (PSOLA) et les replace à la hauteur voulue : le timbre reste le tien, sans effet « chipmunk » vers le haut ni voix caverneuse vers le bas.|Autotune and harmonizer share the same analysis: the pedal measures the note you sing every 10.7 ms (YIN method), then the harmonizer slices the voice into one-period grains (PSOLA) and re-spaces them at the target pitch: the timbre stays yours, with no chipmunk effect going up and no cavernous voice going down."></p>
         <div class="nam-stats">
           <div class="n"><b>70–1000</b><span data-t="Hz suivis|Hz tracked"></span></div>
           <div class="n"><b>10.7</b><span data-t="ms par analyse|ms per analysis"></span></div>
@@ -465,6 +465,7 @@ main > .note { margin: 0 0 8px; }
   <section id="changelog">
     <h2 data-t="Journal des versions|Changelog"></h2>
     <ul class="changelog">
+      <li><b>0.4.0</b><span data-t="Harmoniseur refait en PSOLA : timbre de la voix conservé (formants) vers le haut comme vers le bas ; réglage Humain (désaccord, retard et niveau qui varient légèrement pour chaque voix).|Harmonizer rebuilt with PSOLA: the voice's timbre (formants) is preserved going up and down; new Humanize control (slight, varying detune, timing and level for each voice)."></span></li>
       <li><b>0.3.0</b><span data-t="Effets guitare supprimés (distorsions, amplis, NAM, baffles et IR) et import d'IR / NAM retiré de l'app ; 20 sons vocaux d'usine (naturels, harmonies, autotune, échos, couleurs, parole) ; au premier démarrage, les presets guitare sont remplacés par la banque vocale ; touches AMP = VOX et CAB = EQ.|Guitar effects removed (distortions, amps, NAM, cabs and IRs) and IR / NAM import removed from the app; 20 factory vocal sounds (natural, harmonies, autotune, echoes, colors, speech); on first boot, guitar presets are replaced by the vocal bank; AMP key = VOX and CAB key = EQ."></span></li>
       <li><b>0.2.0</b><span data-t="Bêta : passage sur la base TBBR fw7 (Bluetooth LE, app et pédalier BLE-MIDI en même temps, 48 presets, 24 IR), logo et écran de démarrage TBBR VX, app Android distincte de TBBR.|Beta: moved to the TBBR fw7 base (Bluetooth LE, app and BLE-MIDI footswitch at the same time, 48 presets, 24 IRs), TBBR VX logo and boot screen, Android app separate from TBBR."></span></li>
       <li><b>0.1.0</b><span data-t="Moteur vocal : autotune, harmoniseur deux voix, doubleur, de-esser ; 12 sons vocaux d'usine.|Vocal engine: autotune, two-voice harmonizer, doubler, de-esser; 12 factory vocal sounds."></span></li>

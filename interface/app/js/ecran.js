@@ -10,7 +10,7 @@
  */
 (() => {
 'use strict';
-const LS_KEY = 'tbbr.state.v1', W = 240, H = 240; // résolution de l'écran (manuel : 1,54″, 240 × 240)
+const LS_KEY = 'tbbrvx.state.v1', LS_OLD = 'tbbr.state.v1', W = 240, H = 240; // résolution de l'écran (manuel : 1,54″, 240 × 240)
 const C = { bg: '#0b0d10', bar: '#11141a', line: '#232830', tx: '#eceef1', tx2: '#a3abb5', tx3: '#646c77', acc: '#19d3ff', wire: '#3c434d', ok: '#3ddc84', warn: '#ffb020', bad: '#ff4d4d' };
 const FONT = 'Inter, system-ui, sans-serif', MONO = "'JetBrains Mono', ui-monospace, monospace";
 const $ = s => document.querySelector(s);
@@ -19,7 +19,7 @@ const EMBED = new URLSearchParams(location.search).has('embed');
 if (EMBED) { document.documentElement.classList.add('embed'); document.body.classList.add('embed'); }
 const scr = $('#scr');
 scr.setAttribute('viewBox', `0 0 ${W} ${H}`);
-const BC = 'BroadcastChannel' in window ? new BroadcastChannel('tbbr') : null;
+const BC = 'BroadcastChannel' in window ? new BroadcastChannel('tbbrvx') : null;
 const KEY_CATS = { FX: ['dyn'], AMP: ['pitch'], MOD: ['mod'], DLY: ['delay'], REV: ['reverb'], CAB: ['eq'] };   /* TBBR VX : AMP = VOX, CAB = EQ */
 
 let S = null, info = { battery: 86 }, lastCur = null, overlay = null, tuner = null, linked = false;
@@ -28,8 +28,12 @@ const ui = { view: 'home', cursor: null, uid: null, key: null, pidx: 0, editing:
 /* ---------- État ---------- */
 function load() {
   try {
-    const j = JSON.parse(localStorage.getItem(LS_KEY));
-    if (j && Array.isArray(j.presets) && j.presets.length) { S = j; return; }
+    /* TBBR VX : état de l'éditeur VX ; l'ancienne clé (partagée avec TBBR sur le web) seulement si tous ses blocs existent */
+    const known = p => !!p && Array.isArray(p.lanes) && p.lanes.every(l => !Array.isArray(l) || l.every(b => !b || !!MODEL[b.model]));
+    for (const k of [LS_KEY, LS_OLD]) {
+      const j = JSON.parse(localStorage.getItem(k));
+      if (j && Array.isArray(j.presets) && j.presets.length && j.presets.every(known)) { S = j; return; }
+    }
   } catch { /* état illisible */ }
   S = { presets: factoryPresets(), cur: 0, globals: { fsMode: 'scene', fsCombo: 'tuner', outLevel: 0 }, irs: factoryIRs(), nams: [], editAll: true };
 }
@@ -154,6 +158,7 @@ function goHome() { ui.view = 'home'; ui.editing = false; ui.key = null; ui.curs
 function openBlock(uid, key) {
   ui.view = 'block'; ui.uid = uid; ui.key = key; ui.pidx = 0; ui.editing = false;
 }
+const keyLabel = k => (typeof VX_KEY_LABELS !== 'undefined' && VX_KEY_LABELS[k]) || k;   /* TBBR VX : AMP -> VOX, CAB -> EQ */
 const keyOfCat = cat => Object.keys(KEY_CATS).find(k => KEY_CATS[k].includes(cat)) || 'FX';
 const keyModels = k => MODELS.filter(m => m.cat !== 'util' && !m.hidden && KEY_CATS[k] && KEY_CATS[k].includes(m.cat));
 
@@ -449,12 +454,12 @@ function actionPage(p) {
   const x = order(p).find(o => o.b.uid === ui.uid);
   if (!x) { goHome(); return home(p); }
   const m = MODEL[x.b.model], color = CATS[m.cat].color;
-  return menuPage(m.name, `GESTION · ${ui.key} ${'AB'[x.lane]}${x.col + 1}`, ['+ Ajouter un bloc', 'Déplacer', 'Supprimer', 'Annuler'], null, ui.menu, color, 'PARA : choisir · appui : OK');
+  return menuPage(m.name, `GESTION · ${keyLabel(ui.key)} ${'AB'[x.lane]}${x.col + 1}`, ['+ Ajouter un bloc', 'Déplacer', 'Supprimer', 'Annuler'], null, ui.menu, color, 'PARA : choisir · appui : OK');
 }
 function addPage() {
   const ms = keyModels(ui.addKey);
   if (!ms.length) { goHome(); return home(P()); }
-  return menuPage('AJOUTER UN BLOC', `${ui.addKey} · choisir un modèle`, ms.map(m => m.name), ms.map(m => m.dsp), ui.menu, CATS[ms[0].cat].color, 'PARA : choisir · appui : ajouter');
+  return menuPage('AJOUTER UN BLOC', `${keyLabel(ui.addKey)} · choisir un modèle`, ms.map(m => m.name), ms.map(m => m.dsp), ui.menu, CATS[ms[0].cat].color, 'PARA : choisir · appui : ajouter');
 }
 function confirmPage(p) {
   const x = order(p).find(o => o.b.uid === ui.uid);

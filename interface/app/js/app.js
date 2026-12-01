@@ -40,7 +40,10 @@ const L = (lane, col) => LANE_LETTERS[lane] + (col + 1);
 /* =========================================================
  * État persistant
  * ========================================================= */
-const LS_KEY = 'tbbr.state.v1';
+/* TBBR VX : état propre à VX. Sur le web, TBBR et VX partagent l'origine mystery2312.github.io : l'ancienne clé peut contenir
+   des presets guitare de TBBR (blocs absents de VX). Elle n'est reprise qu'en dernier recours, presets illisibles remplacés. */
+const LS_KEY = 'tbbrvx.state.v1', LS_OLD = 'tbbr.state.v1';
+const presetKnown = p => !!p && Array.isArray(p.lanes) && p.lanes.every(l => !Array.isArray(l) || l.every(b => !b || !!MODEL[b.model]));
 /* liaison série BLE du firmware fw7 (service 0xAE30 : écriture 0xAE01, notifications 0xAE02, nom « TBBR BlackBox ») */
 const GATT_DEFAULT = {
   namePrefix: 'TBBR',
@@ -64,8 +67,9 @@ const defaultGlobals = () => ({
 
 function loadState() {
   try {
-    const j = JSON.parse(localStorage.getItem(LS_KEY));
+    const j = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem(LS_OLD));
     if (j && j.v === 1 && Array.isArray(j.presets) && j.presets.length === PRESETS) {
+      if (!j.presets.every(presetKnown)) { const f = factoryPresets(); j.presets = j.presets.map((p, i) => presetKnown(p) ? p : f[i]); }
       j.globals = { ...defaultGlobals(), ...j.globals };
       j.globals.gatt = gattMigrate(j.globals.gatt);
       if (!Array.isArray(j.irs) || j.irs.length !== IR_SLOTS) j.irs = factoryIRs();
@@ -79,7 +83,7 @@ const freshState = () => ({ v: 1, presets: factoryPresets(), cur: 0, globals: de
 let S = loadState() || freshState();
 
 /* Liaison avec la page « Écran de la pédale » (ecran.php) ouverte dans un autre onglet */
-const BC = 'BroadcastChannel' in window ? new BroadcastChannel('tbbr') : null;
+const BC = 'BroadcastChannel' in window ? new BroadcastChannel('tbbrvx') : null;
 let saveTimer;
 function persist() {
   clearTimeout(saveTimer);

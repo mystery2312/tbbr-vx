@@ -46,7 +46,7 @@ const PARAM_EN = {
   'Niveau': 'Level', 'Normaliser': 'Normalize', 'Over Drive': 'Overdrive',
   'Profondeur': 'Depth', 'Redresseur': 'Rectifier', 'Ressorts': 'Springs',
   'Seuil': 'Threshold', 'Sortie': 'Output', 'Tonalité': 'Key', 'Usure': 'Wear',
-  'Vitesse': 'Speed', 'Voix 1': 'Voice 1', 'Voix 2': 'Voice 2', 'Fréquence': 'Freq', 'Réduction': 'Range',
+  'Vitesse': 'Speed', 'Voix 1': 'Voice 1', 'Voix 2': 'Voice 2', 'Humain': 'Humanize', 'Fréquence': 'Freq', 'Réduction': 'Range',
   'Pente': 'Slope'
 };
 const OPT_EN = {

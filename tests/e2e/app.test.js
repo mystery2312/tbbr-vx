@@ -226,3 +226,27 @@ test('mode démo (sans pédale) : connexion, changement de preset, accordeur, sa
     noErrors(app);
   } finally { await app.close(); }
 });
+
+
+/* TBBR VX : sur le web, TBBR et VX partagent l'origine mystery2312.github.io et donc le localStorage. Un état de l'éditeur
+   TBBR (presets guitare : blocs absents de VX) laissait l'écran de la simulation vide (« MODEL[...] undefined »). */
+test('écran de la pédale : un ancien état TBBR (presets guitare) dans le navigateur ne casse pas la simulation VX', async () => {
+  const ctx = await browser.newContext(), pg = await ctx.newPage(), errs = [];
+  pg.on('pageerror', e => errs.push(e.message));
+  await pg.addInitScript(() => {
+    const p = { name: 'Plexi Crunch', color: '#f5d90a', tempo: 120, level: 0, par: {}, scene: 0, fs: [], exp: {},
+      lanes: [[{ uid: 'b1', model: 'plexi' }, { uid: 'b2', model: 'cab412' }, null, null, null, null, null, null], [null, null, null, null, null, null, null, null]],
+      scenes: Array.from({ length: 8 }, () => ({ name: 'A', state: { b1: { on: true, p: { gain: 5 } }, b2: { on: true, p: {} } } })) };
+    localStorage.setItem('tbbr.state.v1', JSON.stringify({ v: 1, presets: [p], cur: 0, globals: {} }));
+  });
+  try {
+    await pg.goto(srv.url + 'ecran.html?embed', { waitUntil: 'load' });
+    await pg.waitForTimeout(1200);
+    const scr = () => pg.evaluate(() => [...document.querySelectorAll('#scr text')].map(t => t.textContent).join(' | '));
+    assert.match(await scr(), /Studio/, 'la simulation n\'affiche pas la banque vocale');
+    await pg.locator('#keys button', { hasText: 'AMP' }).first().click();
+    await pg.waitForTimeout(300);
+    assert.match(await scr(), /VOX/, 'touche AMP : famille VOX attendue');
+    assert.deepEqual(errs, [], 'erreurs JavaScript dans la simulation');
+  } finally { await ctx.close(); }
+});

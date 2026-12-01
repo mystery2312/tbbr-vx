@@ -87,6 +87,51 @@ const noteHz = m => 440 * Math.pow(2, (m - 69) / 12);
     y = await p.play(voice(440, 0.8));
     ok(amp(y, noteHz(72)) > 0.2 * amp(y, 440) && amp(y, noteHz(76)) > 0.2 * amp(y, 440), 'harmonizer 2 voix (+3rd, +5th) : Do et Mi présents');
 
+    /* Formants (PSOLA) : voyelle à enveloppe centrée sur 1,1 kHz. Partie ajoutée seule (sortie - 0,5 x entrée : le direct
+       n'est pas retardé). Un décaleur par rééchantillonnage déplacerait l'enveloppe avec la hauteur (x 1,5 pour une quinte,
+       x 0,5 pour l'octave basse) ; ici le pic d'enveloppe doit rester vers 1 kHz. */
+    const vowel = (f, F, secs = 1.0) => {
+      const n = Math.round(secs * SR), x = new Int32Array(n), a = 0.25 * 8388607;
+      for (let i = 0; i < n; i++) {
+        let v = 0;
+        for (let h = 1; h * f < 5000; h++) v += Math.exp(-(((h * f - F) / 260) ** 2)) * Math.sin(2 * Math.PI * f * h * i / SR);
+        x[i] = Math.round(a * v * Math.min(1, i / 480));
+      }
+      return x;
+    };
+    const wetOf = (x, y) => Int32Array.from(y, (v, i) => v - Math.round(0.5 * x[i]));
+    let xv = vowel(220, 1100);
+    await set('harm', { key: 0, scale: 0, iv: 1, iv2: 0, mix: 100, human: 0 });   /* La -> +5th diatonique = Mi (329,63) */
+    let w = wetOf(xv, await p.play(xv));
+    const keep = amp(w, 3 * 329.63), moved = amp(w, 5 * 329.63);
+    ok(keep > 2 * moved, `formants (+5th) : 989 Hz ${db(keep).toFixed(1)} dB > 1648 Hz ${db(moved).toFixed(1)} dB (enveloppe conservée)`);
+    xv = vowel(220, 990);
+    await set('harm', { key: 0, scale: 0, iv: 7, iv2: 0, mix: 100, human: 0 });   /* -Oct : 110 Hz */
+    w = wetOf(xv, await p.play(xv));
+    const keepD = amp(w, 9 * 110), movedD = amp(w, 4 * 110) + amp(w, 5 * 110);
+    ok(keepD > 2 * movedD, `formants (-Oct) : 990 Hz ${db(keepD).toFixed(1)} dB > 440 + 550 Hz ${db(movedD).toFixed(1)} dB (enveloppe conservée)`);
+    /* humanisation : à 0 %, note exacte ; à 100 %, la voix bouge de quelques cents sans sortir de la note */
+    await set('harm', { key: 0, scale: 0, iv: 0, iv2: 0, mix: 100, human: 0 });
+    let fh = peak(wetOf(voice(440, 1.2), await p.play(voice(440, 1.2))), 500, 545);
+    ok(Math.abs(fh - 523.25) < 1.5, `humain 0 % : Do ${fh.toFixed(2)} Hz (attendu 523,25)`);
+    await set('harm', { key: 0, scale: 0, iv: 0, iv2: 0, mix: 100, human: 100 });
+    const xs = voice(440, 2.4), ws = wetOf(xs, await p.play(xs));
+    fh = peak(ws, 500, 545);
+    ok(Math.abs(fh - 523.25) < 5 && amp(ws, fh) > 0.3 * amp(xs, 440), `humain 100 % : Do ${fh.toFixed(2)} Hz (± 14 cents max), niveau ${db(amp(ws, fh) / amp(xs, 440)).toFixed(1)} dB`);
+    /* la hauteur bouge vraiment : écart (cents) entre fenêtres de 0,2 s, à 0 % et à 100 % */
+    const spread = async human => {
+      await set('harm', { key: 0, scale: 0, iv: 0, iv2: 0, mix: 100, human });
+      const x2 = voice(440, 3.2), y2 = wetOf(x2, await p.play(x2)), fs = [];
+      for (let t = 0.8; t + 0.2 <= 3.2; t += 0.2) {
+        const seg = y2.subarray(Math.round(t * SR), Math.round((t + 0.2) * SR));
+        fs.push(peak(seg, 505, 541));                            /* amp() lit la 2e moitié de la fenêtre : 0,1 s */
+      }
+      const c = fs.map(f => 1200 * Math.log2(f / 523.25));
+      return Math.max(...c) - Math.min(...c);
+    };
+    const s0 = await spread(0), s100 = await spread(100);
+    ok(s100 > s0 + 3 && s100 < 40, `humain : écart de hauteur entre fenêtres ${s0.toFixed(1)} cents à 0 %, ${s100.toFixed(1)} cents à 100 %`);
+
     /* Doubler : pas de saturation, niveau proche de l'entrée */
     await set('doubler', { detune: 12, time: 18, mix: 50 });
     y = await p.play(voice(220, 0.6));

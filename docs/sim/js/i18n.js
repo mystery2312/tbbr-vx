@@ -254,6 +254,7 @@
     "Intervalle": "Interval",
     "Voix 1": "Voice 1",
     "Voix 2": "Voice 2",
+    "Humain": "Humanize",
     "Chromatique": "Chromatic",
     "Penta maj": "Penta Maj",
     "Penta min": "Penta Min",
