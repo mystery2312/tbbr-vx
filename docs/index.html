@@ -12,12 +12,12 @@
 <style>
 :root {
   --bg: #08090b; --panel: #121418; --panel2: #171a1f; --panel3: #1d2127; --line: #22262d; --line2: #2d323a;
-  --tx: #eceef1; --tx2: #9ba3ad; --tx3: #5f6772; --acc: #19d3ff; --acc2: #0aa6cc; --ok: #3ddc84; --warn: #ffb020;
+  --tx: #eceef1; --tx2: #9ba3ad; --tx3: #5f6772; --acc: #a96bff; --acc2: #8a4fe0; --ok: #3ddc84; --warn: #ffb020;
   --mono: 'JetBrains Mono', Consolas, monospace; color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-body { background: radial-gradient(900px 480px at 78% -5%, rgba(25, 211, 255, .10), transparent 60%), radial-gradient(700px 420px at 8% 30%, rgba(176, 108, 255, .055), transparent 65%), var(--bg); color: var(--tx); font: 15px/1.55 Inter, 'Segoe UI', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: radial-gradient(900px 480px at 78% -5%, rgba(169, 107, 255, .10), transparent 60%), radial-gradient(700px 420px at 8% 30%, rgba(255, 95, 176, .06), transparent 65%), var(--bg); color: var(--tx); font: 15px/1.55 Inter, 'Segoe UI', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: var(--acc); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .wrap { width: min(1080px, 100%); margin: 0 auto; padding: 0 16px; }
@@ -26,7 +26,7 @@ a:hover { text-decoration: underline; }
 header { position: sticky; top: 0; z-index: 10; background: linear-gradient(#14171bee, #0e1013ee); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
 .top { height: 56px; display: flex; align-items: center; gap: 14px; }
 .brand { display: flex; align-items: center; gap: 9px; }
-.brand svg { width: 28px; height: 28px; fill: none; stroke: var(--acc); stroke-width: 2; }
+.brand svg { width: 28px; height: 28px; fill: none; stroke: url(#vxg); stroke-width: 2; }
 .brand span { font-weight: 800; letter-spacing: .14em; font-size: 12px; color: var(--tx2); }
 .brand b { color: var(--tx); }
 nav { display: flex; gap: 18px; margin-left: auto; font-size: 13px; font-weight: 600; }
@@ -40,8 +40,8 @@ nav a:hover { color: var(--tx); text-decoration: none; }
 .hero { padding: 64px 0 48px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: center; position: relative; }
 .hero > * { position: relative; z-index: 1; }
 .hero-glow { position: absolute; z-index: 0; border-radius: 50%; filter: blur(70px); pointer-events: none; opacity: .5; }
-.hero-glow.g1 { width: 320px; height: 260px; left: -80px; top: 40px; background: rgba(25, 211, 255, .16); animation: drift 14s ease-in-out infinite; }
-.hero-glow.g2 { width: 260px; height: 240px; right: 6%; bottom: 0; background: rgba(176, 108, 255, .11); animation: drift 18s ease-in-out infinite reverse; }
+.hero-glow.g1 { width: 320px; height: 260px; left: -80px; top: 40px; background: rgba(169, 107, 255, .16); animation: drift 14s ease-in-out infinite; }
+.hero-glow.g2 { width: 260px; height: 240px; right: 6%; bottom: 0; background: rgba(255, 95, 176, .12); animation: drift 18s ease-in-out infinite reverse; }
 .hero-signal { position: absolute; z-index: 0; left: -18px; top: 24%; width: 64%; height: 150px; opacity: .38; pointer-events: none; }
 .hero-signal path { fill: none; stroke: var(--acc); stroke-width: 1.4; }
 .hero-signal .dash { stroke-dasharray: 4 9; animation: dash 7s linear infinite; opacity: .65; }
@@ -49,20 +49,20 @@ nav a:hover { color: var(--tx); text-decoration: none; }
 .kicker { font: 700 11px var(--mono); letter-spacing: .16em; color: var(--acc); text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
 .kicker::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--acc), transparent); }
 h1 { font-size: clamp(34px, 5.2vw, 54px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin: 12px 0 16px; }
-h1 em { font-style: normal; color: transparent; background: linear-gradient(100deg, var(--acc) 10%, #9cefff 48%, var(--acc) 85%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; animation: shine 7s linear infinite; }
+h1 em { font-style: normal; color: transparent; background: linear-gradient(100deg, var(--acc) 10%, #ffb3dd 48%, var(--acc) 85%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; animation: shine 7s linear infinite; }
 .lead { color: var(--tx2); font-size: 17px; max-width: 560px; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 26px 0 12px; }
 .btn { height: 44px; padding: 0 18px; display: inline-flex; align-items: center; gap: 9px; border-radius: 11px; background: var(--panel3); border: 1px solid var(--line2); color: var(--tx); font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform .18s, background .18s, border-color .18s, box-shadow .18s; }
 .btn:hover { text-decoration: none; background: #252a31; border-color: #3a414b; transform: translateY(-1px); }
-.btn.primary { background: linear-gradient(180deg, #38dcff, var(--acc)); border-color: var(--acc); color: #001a22; box-shadow: 0 8px 28px rgba(25, 211, 255, .16); }
-.btn.primary:hover { filter: brightness(1.08); background: linear-gradient(180deg, #38dcff, var(--acc)); box-shadow: 0 10px 34px rgba(25, 211, 255, .28); }
+.btn.primary { background: linear-gradient(180deg, #ff5fb0, var(--acc)); border-color: var(--acc); color: #ffffff; box-shadow: 0 8px 28px rgba(169, 107, 255, .16); }
+.btn.primary:hover { filter: brightness(1.08); background: linear-gradient(180deg, #ff5fb0, var(--acc)); box-shadow: 0 10px 34px rgba(169, 107, 255, .28); }
 .download { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 24px 0 10px; max-width: 560px; }
 .dl-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 13px; border: 1px solid var(--line2); border-radius: 13px; background: linear-gradient(180deg, #1a1e24, #12151a); color: var(--tx); position: relative; overflow: hidden; transition: transform .18s, border-color .18s, box-shadow .18s, background .18s; }
 .dl-card:hover { text-decoration: none; transform: translateY(-2px); border-color: #414956; box-shadow: 0 12px 28px rgba(0, 0, 0, .28); }
-.dl-card.primary { border-color: rgba(25, 211, 255, .55); background: linear-gradient(135deg, rgba(25, 211, 255, .20), rgba(25, 211, 255, .055) 60%, #12151a); box-shadow: 0 10px 30px rgba(25, 211, 255, .10); }
-.dl-card.primary:hover { border-color: var(--acc); box-shadow: 0 14px 34px rgba(25, 211, 255, .22); }
+.dl-card.primary { border-color: rgba(169, 107, 255, .55); background: linear-gradient(135deg, rgba(169, 107, 255, .20), rgba(169, 107, 255, .055) 60%, #12151a); box-shadow: 0 10px 30px rgba(169, 107, 255, .10); }
+.dl-card.primary:hover { border-color: var(--acc); box-shadow: 0 14px 34px rgba(169, 107, 255, .22); }
 .dl-ico { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line2); background: #0b0d10; color: var(--acc); }
-.dl-card.primary .dl-ico { border-color: var(--acc); background: var(--acc); color: #001a22; }
+.dl-card.primary .dl-ico { border-color: var(--acc); background: var(--acc); color: #ffffff; }
 .dl-ico .ic { width: 20px; height: 20px; }
 .dl-txt { min-width: 0; flex: 1; }
 .dl-txt b { display: block; font-size: 13.5px; line-height: 1.2; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -77,7 +77,7 @@ h1 em { font-style: normal; color: transparent; background: linear-gradient(100d
 .meta { color: var(--tx3); font-size: 12.5px; }
 .meta b { color: var(--tx2); }
 .pedal { position: relative; isolation: isolate; }
-.pedal::before { content: ""; position: absolute; inset: 8% 0 12%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(25, 211, 255, .18), transparent 72%); filter: blur(18px); }
+.pedal::before { content: ""; position: absolute; inset: 8% 0 12%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(169, 107, 255, .18), transparent 72%); filter: blur(18px); }
 .pedal iframe { display: block; width: 100%; aspect-ratio: 117 / 116; border: 0; background: transparent; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .7)); }
 .sim-cap { max-width: 420px; margin-left: auto; margin-right: auto; }
 @keyframes drift { 50% { transform: translate3d(16px, -14px, 0) scale(1.08); } }
@@ -104,7 +104,7 @@ h2::before { content: ""; display: block; width: 26px; height: 2px; border-radiu
 .card h3 { font-size: 15px; font-weight: 700; margin: 0 0 6px; }
 .card p { color: var(--tx2); font-size: 13.5px; flex: 1; }
 .card .ic { width: 22px; height: 22px; color: var(--acc); }
-.illus { position: relative; height: 116px; margin: -18px -18px 16px; border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; overflow: hidden; background: radial-gradient(120% 130% at 82% 0%, rgba(25, 211, 255, .16), transparent 55%), linear-gradient(180deg, #0b0e12, #11151a); }
+.illus { position: relative; height: 116px; margin: -18px -18px 16px; border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; overflow: hidden; background: radial-gradient(120% 130% at 82% 0%, rgba(169, 107, 255, .16), transparent 55%), linear-gradient(180deg, #0b0e12, #11151a); }
 .illus > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .illus .glow { filter: drop-shadow(0 0 6px currentColor); }
 .illus .float { animation: floaty 5.5s ease-in-out infinite; }
@@ -115,24 +115,24 @@ h2::before { content: ""; display: block; width: 26px; height: 2px; border-radiu
 .mock-label { position: absolute; top: 8px; left: 11px; right: 11px; display: flex; justify-content: space-between; font: 700 8px var(--mono); letter-spacing: .09em; color: var(--tx3); text-transform: uppercase; }
 .app-shot { position: absolute; left: 4%; top: 20px; width: 92%; height: auto; border-radius: 6px; }
 .app-shot.wide { left: 2%; top: 18px; width: 96%; }
-.mini-upd { position: absolute; left: 11px; right: 11px; top: 25px; bottom: 10px; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid rgba(25, 211, 255, .45); border-radius: 9px; background: linear-gradient(180deg, #17222a, #11151a); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
+.mini-upd { position: absolute; left: 11px; right: 11px; top: 25px; bottom: 10px; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid rgba(169, 107, 255, .45); border-radius: 9px; background: linear-gradient(180deg, #17222a, #11151a); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
 .mini-upd .ic { width: 20px; height: 20px; color: var(--acc); flex: none; }
 .mini-upd .ut { flex: 1; min-width: 0; }
 .mini-upd .ut b { display: block; font-size: 8.5px; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-upd .ut small { display: block; margin-top: 2px; font: 600 7px var(--mono); color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini-upd .ub { flex: none; padding: 5px 7px; border-radius: 5px; background: var(--acc); color: #001a22; font: 800 7px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
-.card-ico { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 13px; color: var(--acc); background: radial-gradient(circle at 30% 20%, rgba(25, 211, 255, .16), rgba(25, 211, 255, .04)); border: 1px solid rgba(25, 211, 255, .25); }
+.mini-upd .ub { flex: none; padding: 5px 7px; border-radius: 5px; background: var(--acc); color: #ffffff; font: 800 7px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.card-ico { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 13px; color: var(--acc); background: radial-gradient(circle at 30% 20%, rgba(169, 107, 255, .16), rgba(169, 107, 255, .04)); border: 1px solid rgba(169, 107, 255, .25); }
 .card-ico .ic { width: 22px; height: 22px; }
 .stat { display: flex; align-items: baseline; gap: 7px; margin-bottom: 12px; }
 .stat .big { font: 800 38px/1 var(--mono); letter-spacing: -.06em; color: var(--tx); }
 .stat .unit { font: 700 12px var(--mono); color: var(--acc); letter-spacing: .08em; }
 .stat .mini { margin-left: auto; align-self: center; font: 700 10px var(--mono); color: var(--tx3); letter-spacing: .1em; text-transform: uppercase; }
 .spark { display: flex; align-items: flex-end; gap: 3px; height: 26px; margin: -2px 0 13px; opacity: .8; }
-.spark i { flex: 1; height: calc(var(--h) * 100%); border-radius: 2px 2px 0 0; background: linear-gradient(180deg, var(--acc), rgba(25, 211, 255, .12)); animation: eq 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.17s); }
+.spark i { flex: 1; height: calc(var(--h) * 100%); border-radius: 2px 2px 0 0; background: linear-gradient(180deg, var(--acc), rgba(169, 107, 255, .12)); animation: eq 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.17s); }
 .steps { counter-reset: s; display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 620px) { .steps { grid-template-columns: 1fr; } }
 .steps .card { position: relative; padding-left: 62px; }
-.steps .card::before { counter-increment: s; content: counter(s); position: absolute; left: 18px; top: 18px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #001a22; font-weight: 800; font-size: 13px; box-shadow: 0 0 18px rgba(25, 211, 255, .28); }
+.steps .card::before { counter-increment: s; content: counter(s); position: absolute; left: 18px; top: 18px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #ffffff; font-weight: 800; font-size: 13px; box-shadow: 0 0 18px rgba(169, 107, 255, .28); }
 .steps .card h3 { margin-top: 2px; }
 .step-mark { position: absolute; right: 10px; top: 8px; width: 92px; height: 92px; color: var(--acc); opacity: .09; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes floaty { 50% { transform: translateY(-7px); } }
@@ -141,7 +141,7 @@ h2::before { content: ""; display: block; width: 26px; height: 2px; border-radiu
 .note .ic { color: var(--warn); }
 details.faq { margin: 8px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); transition: border-color .2s, background .2s; }
 details.faq:hover { border-color: #343b46; background: var(--panel2); }
-details.faq[open] { border-color: rgba(25, 211, 255, .35); }
+details.faq[open] { border-color: rgba(169, 107, 255, .35); }
 details.faq summary { cursor: pointer; font-weight: 700; color: var(--tx); }
 details.faq summary::marker { color: var(--acc); }
 details.faq p { margin-top: 8px; color: var(--tx2); font-size: 14px; }
@@ -161,7 +161,7 @@ code { font: 12.5px var(--mono); background: #0a0b0e; border: 1px solid var(--li
 .nam-stats { display: flex; gap: 30px; margin: 24px 0 18px; flex-wrap: wrap; }
 .nam-stats .n b { display: block; font: 800 30px/1 var(--mono); letter-spacing: -.04em; color: var(--acc); }
 .nam-stats .n span { display: block; margin-top: 5px; font: 700 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); }
-.nam-visual { position: relative; border: 1px solid var(--line2); border-radius: 18px; overflow: hidden; background: radial-gradient(80% 100% at 70% 0%, rgba(25, 211, 255, .18), transparent 60%), linear-gradient(180deg, #0b0e12, #12161b); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+.nam-visual { position: relative; border: 1px solid var(--line2); border-radius: 18px; overflow: hidden; background: radial-gradient(80% 100% at 70% 0%, rgba(169, 107, 255, .18), transparent 60%), linear-gradient(180deg, #0b0e12, #12161b); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
 .nam-visual svg { display: block; width: 100%; height: auto; }
 .nam-visual .float { animation: floaty 6s ease-in-out infinite; }
 .nam-visual .blink { animation: blink 2.6s ease-in-out infinite; }
@@ -186,7 +186,7 @@ code { font: 12.5px var(--mono); background: #0a0b0e; border: 1px solid var(--li
 .fx-note { margin-top: 16px; color: var(--tx3); font-size: 12.5px; }
 .compare { display: grid; grid-template-columns: 1fr 46px 1fr; gap: 16px; align-items: stretch; }
 .compare-col { border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: linear-gradient(180deg, var(--panel2), var(--panel)); }
-.compare-col.new { border-color: rgba(25, 211, 255, .35); background: linear-gradient(180deg, rgba(25, 211, 255, .07), var(--panel) 55%); }
+.compare-col.new { border-color: rgba(169, 107, 255, .35); background: linear-gradient(180deg, rgba(169, 107, 255, .07), var(--panel) 55%); }
 .compare-col h3 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); margin-bottom: 14px; }
 .compare-col.new h3 { color: var(--acc); }
 .compare-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
@@ -195,7 +195,7 @@ code { font: 12.5px var(--mono); background: #0a0b0e; border: 1px solid var(--li
 .compare-col.new li::before { content: "✓"; color: var(--ok); }
 .compare-arrow { display: grid; place-items: center; color: var(--acc); font: 800 22px var(--mono); }
 @media (max-width: 720px) { .compare { grid-template-columns: 1fr; } .compare-arrow { transform: rotate(90deg); } }
-.final { padding: 52px 0; border-top: 1px solid var(--line); background: radial-gradient(700px 220px at 82% 50%, rgba(25, 211, 255, .10), transparent 70%); }
+.final { padding: 52px 0; border-top: 1px solid var(--line); background: radial-gradient(700px 220px at 82% 50%, rgba(169, 107, 255, .10), transparent 70%); }
 .final .wrap { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
 .final h2 { margin-bottom: 4px; }
 .final .sub { margin-bottom: 0; }
@@ -208,13 +208,14 @@ footer p + p { margin-top: 6px; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 /* TBBR VX */
-.brand span i { color: var(--acc); font-style: normal; margin-left: .45em; }
-.fx-chip.vx { border-color: rgba(25, 211, 255, .55); color: var(--tx); background: rgba(25, 211, 255, .08); }
+.brand span i { font-style: normal; margin-left: .45em; background: linear-gradient(90deg, #a96bff, #ff5fb0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fx-chip.vx { border-color: rgba(169, 107, 255, .55); color: var(--tx); background: rgba(169, 107, 255, .08); }
 main > .note { margin: 0 0 8px; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="vxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a96bff"/><stop offset="1" stop-color="#ff5fb0"/></linearGradient></defs>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 19h2"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></symbol>
@@ -274,16 +275,16 @@ main > .note { margin: 0 0 8px; }
       <div class="card">
         <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
           <g stroke="#22262d" stroke-width="1"><path d="M18 34h324M18 54h324M18 74h324M18 94h324"/></g>
-          <path d="M20 80C44 76 52 62 72 58s30 8 50-2 26-26 50-22 26 22 48 20 30-4 52-6 30-12 60-10" fill="none" stroke="#9cefff" stroke-width="1" class="dash" opacity=".55"/>
-          <path d="M20 74H72V54H172V34H220V54H272V54H340" fill="none" stroke="#19d3ff" stroke-width="2" class="glow"/>
-          <g fill="#19d3ff"><circle cx="72" cy="54" r="2.4" class="blink"/><circle cx="172" cy="34" r="2.4" class="blink" style="animation-delay:.6s"/><circle cx="220" cy="54" r="2.4" class="blink" style="animation-delay:1.2s"/></g>
+          <path d="M20 80C44 76 52 62 72 58s30 8 50-2 26-26 50-22 26 22 48 20 30-4 52-6 30-12 60-10" fill="none" stroke="#ffb3dd" stroke-width="1" class="dash" opacity=".55"/>
+          <path d="M20 74H72V54H172V34H220V54H272V54H340" fill="none" stroke="#a96bff" stroke-width="2" class="glow"/>
+          <g fill="#a96bff"><circle cx="72" cy="54" r="2.4" class="blink"/><circle cx="172" cy="34" r="2.4" class="blink" style="animation-delay:.6s"/><circle cx="220" cy="54" r="2.4" class="blink" style="animation-delay:1.2s"/></g>
           <text x="18" y="16">AUTOTUNE · C MAJOR</text><text x="296" y="16">SPEED 35</text>
         </svg></div>
         <h3 data-t="Autotune|Autotune"></h3><p data-t="Ramène chaque note chantée sur la gamme choisie (chromatique, majeure, mineure, pentatoniques, blues). Vitesse réglable, de la correction discrète à l'effet robot.|Pulls every sung note onto the chosen scale (chromatic, major, minor, pentatonics, blues). Adjustable speed, from subtle correction to the robot effect."></p>
       </div>
       <div class="card">
         <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
-          <path d="M20 84C50 84 60 70 90 70s40 14 70 14 40-14 70-14 40 14 70 14 30-8 60-8" fill="none" stroke="#19d3ff" stroke-width="2" class="glow"/>
+          <path d="M20 84C50 84 60 70 90 70s40 14 70 14 40-14 70-14 40 14 70 14 30-8 60-8" fill="none" stroke="#a96bff" stroke-width="2" class="glow"/>
           <path d="M20 62C50 62 60 48 90 48s40 14 70 14 40-14 70-14 40 14 70 14 30-8 60-8" fill="none" stroke="#3ddc84" stroke-width="1.6" class="float" opacity=".85"/>
           <path d="M20 40C50 40 60 26 90 26s40 14 70 14 40-14 70-14 40 14 70 14 30-8 60-8" fill="none" stroke="#b06cff" stroke-width="1.6" class="float2" opacity=".85"/>
           <text x="18" y="16">HARMONY · 3RD + 5TH</text><text x="300" y="16">2 VOICES</text>
@@ -292,7 +293,7 @@ main > .note { margin: 0 0 8px; }
       </div>
       <div class="card">
         <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
-          <path d="M20 70C40 70 46 46 66 46s26 40 46 40 26-48 48-48 30 44 54 44 26-26 48-26 30 18 54 18 22-10 28-10" fill="none" stroke="#19d3ff" stroke-width="2" class="glow"/>
+          <path d="M20 70C40 70 46 46 66 46s26 40 46 40 26-48 48-48 30 44 54 44 26-26 48-26 30 18 54 18 22-10 28-10" fill="none" stroke="#a96bff" stroke-width="2" class="glow"/>
           <path d="M26 74C46 74 52 50 72 50s26 40 46 40 26-48 48-48 30 44 54 44 26-26 48-26 30 18 54 18 16-10 22-10" fill="none" stroke="#ff4d4d" stroke-width="1.4" opacity=".75" class="float"/>
           <text x="18" y="16">DOUBLER</text><text x="270" y="16">+12 CT · 20 MS</text>
         </svg></div>
@@ -302,17 +303,17 @@ main > .note { margin: 0 0 8px; }
         <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
           <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">
             <rect x="22" y="44" width="86" height="34" rx="8" fill="#151a20" stroke="#3a414b"/><text x="42" y="65" fill="#9ba3ad">LOW CUT</text>
-            <rect x="136" y="44" width="86" height="34" rx="8" fill="#151a20" stroke="#19d3ff" stroke-opacity=".7"/><text x="163" y="65" fill="#19d3ff">COMP</text>
+            <rect x="136" y="44" width="86" height="34" rx="8" fill="#151a20" stroke="#a96bff" stroke-opacity=".7"/><text x="163" y="65" fill="#a96bff">COMP</text>
             <rect x="250" y="44" width="86" height="34" rx="8" fill="#151a20" stroke="#3a414b"/><text x="266" y="65" fill="#9ba3ad">DE-ESSER</text>
           </g>
-          <path d="M108 61h28M222 61h28" stroke="#19d3ff" stroke-width="1.6" class="dash"/>
+          <path d="M108 61h28M222 61h28" stroke="#a96bff" stroke-width="1.6" class="dash"/>
           <text x="18" y="16">VOCAL CHAIN</text><text x="282" y="16">FACTORY</text>
         </svg></div>
         <h3 data-t="Chaîne vocale de studio|Studio vocal chain"></h3><p data-t="Coupe-bas, compresseur et de-esser en tête de chaque son d'usine : une voix posée, sans sifflantes ni bruit de manipulation.|Low cut, compressor and de-esser at the start of every factory sound: a steady voice, without sibilance or handling noise."></p>
       </div>
       <div class="card">
         <div class="illus" data-no-i18n><svg viewBox="0 0 360 116" aria-hidden="true">
-          <g fill="#19d3ff"><rect x="40" y="40" width="6" height="56" rx="2"/><rect x="96" y="56" width="6" height="40" rx="2" opacity=".7"/><rect x="152" y="68" width="6" height="28" rx="2" opacity=".5"/><rect x="208" y="76" width="6" height="20" rx="2" opacity=".35"/><rect x="264" y="82" width="6" height="14" rx="2" opacity=".22"/><rect x="320" y="86" width="6" height="10" rx="2" opacity=".14"/></g>
+          <g fill="#a96bff"><rect x="40" y="40" width="6" height="56" rx="2"/><rect x="96" y="56" width="6" height="40" rx="2" opacity=".7"/><rect x="152" y="68" width="6" height="28" rx="2" opacity=".5"/><rect x="208" y="76" width="6" height="20" rx="2" opacity=".35"/><rect x="264" y="82" width="6" height="14" rx="2" opacity=".22"/><rect x="320" y="86" width="6" height="10" rx="2" opacity=".14"/></g>
           <path d="M40 96C120 40 220 70 340 92" fill="none" stroke="#b06cff" stroke-width="1.4" class="dash" opacity=".7"/>
           <text x="18" y="16">ECHO · REVERB</text><text x="276" y="16">TAP TEMPO</text>
         </svg></div>
@@ -323,8 +324,8 @@ main > .note { margin: 0 0 8px; }
           <g class="float2"><rect x="40" y="36" width="120" height="56" rx="10" fill="#151a20" stroke="#2d323a"/>
             <g fill="#0b0d10" stroke="#3a414b"><circle cx="64" cy="76" r="8"/><circle cx="88" cy="76" r="8"/><circle cx="112" cy="76" r="8"/><circle cx="136" cy="76" r="8"/></g>
             <rect x="80" y="44" width="40" height="16" rx="3" fill="#0b0d10" stroke="#ff4d4d" stroke-opacity=".7"/><text x="88" y="56" fill="#ff4d4d">01</text></g>
-          <path d="M174 64c10-10 10-22 0-32M188 72c18-18 18-38 0-56" fill="none" stroke="#19d3ff" stroke-width="1.6" class="blink"/>
-          <rect x="220" y="30" width="110" height="66" rx="10" fill="#151a20" stroke="#19d3ff" stroke-opacity=".55"/><text x="236" y="70" fill="#19d3ff">TBBR VX</text>
+          <path d="M174 64c10-10 10-22 0-32M188 72c18-18 18-38 0-56" fill="none" stroke="#a96bff" stroke-width="1.6" class="blink"/>
+          <rect x="220" y="30" width="110" height="66" rx="10" fill="#151a20" stroke="#a96bff" stroke-opacity=".55"/><text x="236" y="70" fill="#a96bff">TBBR VX</text>
           <text x="18" y="16">BLE-MIDI · USB MIDI</text><text x="290" y="16">2 LINKS</text>
         </svg></div>
         <h3 data-t="Bluetooth et pédalier|Bluetooth and footswitch"></h3><p data-t="L'app et un pédalier BLE-MIDI (M-VAVE Chocolate…) se connectent en même temps : change de son au pied pendant que tu règles depuis le téléphone.|The app and a BLE-MIDI footswitch (M-VAVE Chocolate…) connect at the same time: switch sounds with your foot while you tweak from the phone."></p>
@@ -346,17 +347,17 @@ main > .note { margin: 0 0 8px; }
       </div>
       <div class="nam-visual" data-no-i18n>
         <svg viewBox="0 0 420 300" aria-hidden="true">
-          <defs><radialGradient id="ng" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#19d3ff" stop-opacity=".18"/><stop offset="1" stop-color="#19d3ff" stop-opacity="0"/></radialGradient></defs>
+          <defs><radialGradient id="ng" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#a96bff" stop-opacity=".18"/><stop offset="1" stop-color="#a96bff" stop-opacity="0"/></radialGradient></defs>
           <rect width="420" height="300" fill="url(#ng)"/>
           <g stroke="#22262d" stroke-width="1"><path d="M40 70h360M40 110h360M40 150h360M40 190h360M40 230h360"/></g>
           <g font-family="JetBrains Mono, monospace"><text x="14" y="74">G</text><text x="14" y="114">E</text><text x="14" y="154">D</text><text x="14" y="194">C</text><text x="14" y="234">A</text></g>
-          <path d="M40 200C70 196 84 176 110 170s40 0 60-12 30-30 60-26 40 30 70 28 50-22 70-24 30-6 40-6" fill="none" stroke="#9cefff" stroke-width="1.2" class="dash" opacity=".6"/>
-          <path d="M40 190H110V150H230V110H300V150H400" fill="none" stroke="#19d3ff" stroke-width="2.4"/>
+          <path d="M40 200C70 196 84 176 110 170s40 0 60-12 30-30 60-26 40 30 70 28 50-22 70-24 30-6 40-6" fill="none" stroke="#ffb3dd" stroke-width="1.2" class="dash" opacity=".6"/>
+          <path d="M40 190H110V150H230V110H300V150H400" fill="none" stroke="#a96bff" stroke-width="2.4"/>
           <path d="M40 150H110V110H230V70H300V110H400" fill="none" stroke="#3ddc84" stroke-width="1.6" opacity=".8" class="float"/>
-          <g fill="#19d3ff"><circle cx="110" cy="150" r="3" class="blink"/><circle cx="230" cy="110" r="3" class="blink" style="animation-delay:.7s"/><circle cx="300" cy="150" r="3" class="blink" style="animation-delay:1.4s"/></g>
+          <g fill="#a96bff"><circle cx="110" cy="150" r="3" class="blink"/><circle cx="230" cy="110" r="3" class="blink" style="animation-delay:.7s"/><circle cx="300" cy="150" r="3" class="blink" style="animation-delay:1.4s"/></g>
           <rect x="250" y="252" width="150" height="30" rx="7" fill="#0b0d10" stroke="#3a414b"/>
-          <circle cx="268" cy="267" r="5" fill="#9cefff"/><text x="278" y="270">IN</text><circle cx="312" cy="267" r="5" fill="#19d3ff"/><text x="322" y="270">TUNED</text><circle cx="368" cy="267" r="5" fill="#3ddc84"/><text x="378" y="270">3RD</text>
-          <text x="40" y="34" fill="#5f6772">PITCH · YIN</text><text x="324" y="34" fill="#19d3ff">C MAJOR</text>
+          <circle cx="268" cy="267" r="5" fill="#ffb3dd"/><text x="278" y="270">IN</text><circle cx="312" cy="267" r="5" fill="#a96bff"/><text x="322" y="270">TUNED</text><circle cx="368" cy="267" r="5" fill="#3ddc84"/><text x="378" y="270">3RD</text>
+          <text x="40" y="34" fill="#5f6772">PITCH · YIN</text><text x="324" y="34" fill="#a96bff">C MAJOR</text>
         </svg>
       </div>
     </div>
@@ -518,7 +519,7 @@ function renderFx() {
     const list = shown.filter(m => m.cat === c);
     if (!list.length) return '';
     const name = lang === 'en' ? (FX_CAT_EN[c] || CATS[c].name) : CATS[c].name;
-    const color = CATS[c].color || '#19d3ff';
+    const color = CATS[c].color || '#a96bff';
     return `<div class="fx-row" style="--c:${color}"><h3><i></i>${esc(name)}<span>${list.length}</span></h3><div class="fx-chips">${list.map(m => `<span class="fx-chip${VOCAL.includes(m.id) ? ' vx' : ''}">${esc(m.name)}</span>`).join('')}</div></div>`;
   }).join('');
   const n = shown.filter(m => cats.includes(m.cat)).length;

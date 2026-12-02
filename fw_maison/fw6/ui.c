@@ -517,20 +517,20 @@ void ui_splash(void)
     const float s = 3.0f, ox = W / 2.0f - 16 * s, oy = 60 - 16 * s;
     int wa, wb, wc, x, i;
     gfx_begin(C_BG);
-    gfx_rrect_stroke(Q4(ox + 11 * s), Q4(oy + 3 * s), Q4(10 * s), Q4(16 * s), Q4(5 * s), Q4(2 * s), C_ACC, 255);
-    gfx_poly_begin(Q4(2 * s), C_ACC, 255); gfx_poly_pt(Q4(ox + 13 * s), Q4(oy + 10 * s)); gfx_poly_pt(Q4(ox + 19 * s), Q4(oy + 10 * s)); gfx_poly_end();
-    gfx_poly_begin(Q4(2 * s), C_ACC, 255);
+    gfx_rrect_stroke(Q4(ox + 11 * s), Q4(oy + 3 * s), Q4(10 * s), Q4(16 * s), Q4(5 * s), Q4(2 * s), 0xA96BFF, 255);
+    gfx_poly_begin(Q4(2 * s), 0xA96BFF, 255); gfx_poly_pt(Q4(ox + 13 * s), Q4(oy + 10 * s)); gfx_poly_pt(Q4(ox + 19 * s), Q4(oy + 10 * s)); gfx_poly_end();
+    gfx_poly_begin(Q4(2 * s), 0xA96BFF, 255);
     for (i = 0; i < 9; i++) gfx_poly_pt(Q4(ox + arc[i][0] * s), Q4(oy + arc[i][1] * s));
     gfx_poly_end();
-    gfx_poly_begin(Q4(2 * s), C_ACC, 255); gfx_poly_pt(Q4(ox + 16 * s), Q4(oy + 23 * s)); gfx_poly_pt(Q4(ox + 16 * s), Q4(oy + 28 * s)); gfx_poly_end();
-    gfx_poly_begin(Q4(2 * s), C_ACC, 255); gfx_poly_pt(Q4(ox + 11 * s), Q4(oy + 28 * s)); gfx_poly_pt(Q4(ox + 21 * s), Q4(oy + 28 * s)); gfx_poly_end();
+    gfx_poly_begin(Q4(2 * s), 0xA96BFF, 255); gfx_poly_pt(Q4(ox + 16 * s), Q4(oy + 23 * s)); gfx_poly_pt(Q4(ox + 16 * s), Q4(oy + 28 * s)); gfx_poly_end();
+    gfx_poly_begin(Q4(2 * s), 0xA96BFF, 255); gfx_poly_pt(Q4(ox + 11 * s), Q4(oy + 28 * s)); gfx_poly_pt(Q4(ox + 21 * s), Q4(oy + 28 * s)); gfx_poly_end();
     /* police « logo » de gen_assets : A = BIG, B = BLACK (Inter 800), C = RIG (Inter 400) */
     wa = gfx_text_width(&F_logo, "A"); wb = gfx_text_width(&F_logo, "B"); wc = gfx_text_width(&F_logo, "C");
     x = Q4(W / 2.0f) - (wa + wb + wc) / 2;
     gfx_text(&F_logo, x, Q4(150), C_TX2, 255, "A", 0);
     gfx_text(&F_logo, x + wa, Q4(150), C_TX, 255, "B", 0);
     gfx_text(&F_logo, x + wa + wb, Q4(150), C_TX2, 255, "C", 0);
-    gfx_text(&F_bold28, Q4(W / 2.0f), Q4(188), C_ACC, 255, "VX", 1);
+    gfx_text(&F_bold28, Q4(W / 2.0f), Q4(188), 0xFF5FB0, 255, "VX", 1);
     gfx_text(&F_mono11, Q4(W / 2.0f), Q4(214), C_TX3, 255, "M-VAVE BLACKBOX", 1);
     if (splash_note) gfx_text_fit(&F_mono11, Q4(W / 2.0f), Q4(234), C_WARN, splash_note, Q4(W - 12), 1);
 }
